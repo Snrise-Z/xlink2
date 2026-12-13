@@ -1,8 +1,30 @@
 #include "xlink2/xlink2SystemELink.h"
 #include "xlink2/xlink2AssetExecutorELink.h"
+#include "xlink2/xlink2EventELink.h"
+#include "xlink2/xlink2Handle.h"
 #include "xlink2/xlink2UserResourceELink.h"
 
 namespace xlink2 {
+SEAD_SINGLETON_DISPOSER_IMPL(SystemELink)
+
+SystemELink::~SystemELink()
+{
+    if (mpEventPool != nullptr) {
+        delete[] mpEventPool;
+        mpEventPool = nullptr;
+    }
+
+    if (mIsAllocatedLock) {
+        delete sLockProxy;
+        sLockProxy = nullptr;
+    }
+}
+
+void SystemELink::allocHandle(sead::Heap* heap)
+{
+    new (heap) Handle;
+}
+
 UserInstanceELink* SystemELink::createUserInstance(const UserInstance::CreateArg& arg, sead::Heap* heap, u32 i1)
 {
     {

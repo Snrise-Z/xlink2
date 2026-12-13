@@ -2,6 +2,7 @@
 
 #include "xlink2/xlink2GroupTable.h"
 #include "xlink2/xlink2IEventCallbackELink.h"
+#include "xlink2/xlink2OneEmitterMgr.h"
 #include "xlink2/xlink2System.h"
 #include "xlink2/xlink2UserInstance.h"
 
@@ -68,30 +69,15 @@ public:
     IEventCallbackELink* getEventCallback() const { return mEventCallback; }
 
 private:
-    sead::ptcl::PtclSystem* mPtclSystem;
-    EventELink* mpEventPool;
-    IEventCallbackELink* mEventCallback;
-    GroupTable* mGroupTable;
-    u32 _22;
-    u32 _23;
-    u32 _24;
-    u32 _25;
-    u32 _26;
-    u32 _27;
-    u32 _28;
-    u32 _29;
-    u32 _30;
-    u32 _31;
-    u32 _32;
-    u32 _33;
-    u32 _34;
-    u32 _35;
-    u32 _36;
-    u32 _37;
-    u32 _38;
-    u32 _39;
-    u32 _40;
+    sead::ptcl::PtclSystem* mPtclSystem {};  // 0x7f8
+    EventELink* mpEventPool {};              // 0x800
+    IEventCallbackELink* mEventCallback {};  // 0x808
+    GroupTable* mGroupTable {};              // 0x810
+    u32 _0x818[19];                          // 0x818 (cached sead::ptcl::PtclSystem state)
+    OneEmitterMgr mOneEmitterMgr;            // 0x870
+    bool _0x52480 {true};                    // 0x52480
+    bool mIsAllocatedLock {false};           // 0x52481
 };
-// static_assert(sizeof(SystemELink) == 0x69490, "Wrong size for 'xlink2::SystemELink'");
+static_assert(sizeof(SystemELink) == 0x52490, "xlink2::SystemELink size mismatch");
 
 }  // namespace xlink2
