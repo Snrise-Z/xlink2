@@ -12,10 +12,20 @@
 #include "xlink2/xlink2Util.h"
 
 namespace xlink2 {
-UserInstance::UserInstance(const CreateArg& create_arg, [[maybe_unused]] System* sys, User* user, sead::Heap* heap)
-    : mUser(user), mIUser(create_arg.iUser), 
-      mRootMtx(create_arg.rootMtx), mRootPos(create_arg.rootPos), 
-      mScale(create_arg.scale)
+UserInstance::CreateArg::CreateArg(const char* name, IUser* iuser)
+    : userName(name), iUser(iuser), rootMtx {nullptr, true}, rootPos(nullptr), scale(nullptr),
+      numActionSlot(0), numLocalProperty(0), actionSlotNames(nullptr)
+{
+}
+
+UserInstance::RebuildArg::RebuildArg() : rootMtx {nullptr, true}, rootPos(nullptr), scale(nullptr)
+{
+}
+
+UserInstance::UserInstance(const CreateArg& create_arg, [[maybe_unused]] System* sys, User* user,
+                           sead::Heap* heap)
+    : mUser(user), mIUser(create_arg.iUser), mRootMtx(create_arg.rootMtx),
+      mRootPos(create_arg.rootPos), mScale(create_arg.scale)
 {
     mEventList.initOffset(offsetof(Event, mListNode));
     if (create_arg.rootMtx.rawMtx == nullptr) {
@@ -34,7 +44,7 @@ UserInstance::UserInstance(const CreateArg& create_arg, [[maybe_unused]] System*
     mParams.fill(nullptr);
 }
 
-void UserInstance::destroy() 
+void UserInstance::destroy()
 {
     {
         auto lock = sead::makeScopedLock(*mUser->getSystem()->getModuleLockObj());
@@ -56,21 +66,24 @@ void UserInstance::destroy()
             delete[] property_value_array;
             mPropertyValueArray = nullptr;
         }
-        
+
         mUser->getSystem()->removeUserInstance(this);
-        
+
         delete this;
     }
 }
 
-bool UserInstance::checkAndErrorCallInCalc([[maybe_unused]] const char* fmt, ...) const 
+bool UserInstance::checkAndErrorCallInCalc([[maybe_unused]] const char* fmt, ...) const
 {
     return true;
 }
 
-void UserInstance::printLogFadeOrKill([[maybe_unused]] const Event* event, [[maybe_unused]] const char* fmt, ...) const {}
+void UserInstance::printLogFadeOrKill([[maybe_unused]] const Event* event,
+                                      [[maybe_unused]] const char* fmt, ...) const
+{
+}
 
-void UserInstance::preCalc() 
+void UserInstance::preCalc()
 {
     if (mBitFlag.isOffBit(1)) {
         System* sys {mUser->getSystem()};
@@ -81,7 +94,7 @@ void UserInstance::preCalc()
 
 void UserInstance::doOtameshiEmit_() {}
 
-void UserInstance::postCalc() 
+void UserInstance::postCalc()
 {
     if (mBitFlag.isOffBit(1)) {
         System* sys {mUser->getSystem()};
@@ -93,14 +106,14 @@ void UserInstance::postCalc()
     }
 }
 
-void UserInstance::reset() 
+void UserInstance::reset()
 {
     clearAllEvent();
     mTriggerCtrlMgr.reset();
     onReset_();
 }
 
-void UserInstance::killAll() 
+void UserInstance::killAll()
 {
     clearAllEvent();
     mTriggerCtrlMgr.reset();
@@ -120,14 +133,13 @@ void UserInstance::sleep()
     }
 }
 
-void UserInstance::setIsActive(bool is_active) 
+void UserInstance::setIsActive(bool is_active)
 {
     if (!(is_active ^ mBitFlag.isOnBit(1))) {
         if (is_active)
             mTriggerCtrlMgr.notifyActive();
         else
             sleep();
-        
 
         // mBitFlag.changeBit(1, is_active);
         u8 flag_bits = mBitFlag;
@@ -148,7 +160,7 @@ void UserInstance::killAllOneTimeEvent()
     }
 }
 
-void UserInstance::clearAllEvent() 
+void UserInstance::clearAllEvent()
 {
     {
         auto lock = sead::makeScopedLock(*mUser->getSystem()->getModuleLockObj());
@@ -178,8 +190,8 @@ void UserInstance::setupResource(sead::Heap* heap)
                 mUser->getSystem()->registUserForGlobalPropertyTrigger(mUser);
             }
 
-            if (mUser->getUserResource()->getResMode() == ResMode::Editor && 
-                mUser->getUserResource()->getParamBuffer()[1] != nullptr && 
+            if (mUser->getUserResource()->getResMode() == ResMode::Editor &&
+                mUser->getUserResource()->getParamBuffer()[1] != nullptr &&
                 mUser->getUserResource()->getParamBuffer()[1]->isSetup) {
                 sead::Heap* primary_heap {mUser->getSystem()->getPrimaryHeap()};
                 if (mParams[1] != nullptr)
@@ -202,7 +214,7 @@ void UserInstance::setupResource(sead::Heap* heap)
     }
 }
 
-bool UserInstance::isSetupRomInstanceParam_() const 
+bool UserInstance::isSetupRomInstanceParam_() const
 {
     if (mParams[(s32)ResMode::Rom])
         return mParams[(s32)ResMode::Rom]->isSetupRom;
@@ -222,7 +234,7 @@ void UserInstance::setupInstanceParam_(ResMode res_mode, sead::Heap* heap)
     instance_param->isSetupRom = true;
 }
 
-void UserInstance::setupEditorInstanceParam() 
+void UserInstance::setupEditorInstanceParam()
 {
     auto* heap = mUser->getSystem()->getPrimaryHeap();
 
@@ -234,34 +246,34 @@ void UserInstance::setupEditorInstanceParam()
     mTriggerCtrlMgr.allocAndSetupCtrlParam(ResMode::Editor, heap);
 }
 
-void UserInstance::changeInstanceParam(ResMode mode) 
+void UserInstance::changeInstanceParam(ResMode mode)
 {
     mBitFlag.changeBit(0, mode == ResMode::Editor);
     mTriggerCtrlMgr.setResMode(mode);
 }
 
 void UserInstance::linkPropertyDefinitionToValueStruct(u32 idx,
-                                                       const PropertyDefinition* prop_define) 
+                                                       const PropertyDefinition* prop_define)
 {
     switch (prop_define->getType()) {
-        case PropertyType::Enum:
-        case PropertyType::S32:
-            mPropertyValueArray[idx].valueInt = 0;
-            break;
-        case PropertyType::F32:
-            mPropertyValueArray[idx].valueFloat = 0.0;
-            break;
+    case PropertyType::Enum:
+    case PropertyType::S32:
+        mPropertyValueArray[idx].valueInt = 0;
+        break;
+    case PropertyType::F32:
+        mPropertyValueArray[idx].valueFloat = 0.0;
+        break;
     }
 }
 
-bool UserInstance::isInstanceParamValid() const 
+bool UserInstance::isInstanceParamValid() const
 {
     if (mParams[mBitFlag & 1])
         return mParams[mBitFlag & 1]->isSetupRom;
     return false;
 }
 
-ModelAssetConnection* UserInstance::getModelAssetConnection(u32 idx) const 
+ModelAssetConnection* UserInstance::getModelAssetConnection(u32 idx) const
 {
     UserInstanceParam* param = mParams[mBitFlag & 1];
     if (param != nullptr && param->isSetupRom)
@@ -269,19 +281,19 @@ ModelAssetConnection* UserInstance::getModelAssetConnection(u32 idx) const
     return nullptr;
 }
 
-void UserInstance::searchAndEmitImpl(const char* name, Handle* handle) 
+void UserInstance::searchAndEmitImpl(const char* name, Handle* handle)
 {
     System* sys {mUser->getSystem()};
     if (name != nullptr && sys->isCallEnabled()) {
         if (checkAndErrorCallWithoutSetup_("searchAndEmit(%s)", name)) {
-            Locator l{};
+            Locator l {};
             if (mUser->getUserResource()->searchAssetCallTableByName(&l, name))
                 emitImpl(l, handle);
         }
     }
 }
 
-bool UserInstance::checkAndErrorCallWithoutSetup_(const char* fmt, ...) const 
+bool UserInstance::checkAndErrorCallWithoutSetup_(const char* fmt, ...) const
 {
     if (mParams[mBitFlag & 1] != nullptr && mParams[mBitFlag & 1]->isSetupRom)
         return true;
@@ -306,24 +318,27 @@ void UserInstance::emitImpl(const Locator& locator, Handle* handle)
         else
             asset_key_name = solveOffset<char>(locator.getAssetCallTable()->keyNamePos);
 
-        if (checkAndErrorCallWithoutSetup_("emit %s", asset_key_name) && mBitFlag.isOffBit(1) && 
+        if (checkAndErrorCallWithoutSetup_("emit %s", asset_key_name) && mBitFlag.isOffBit(1) &&
             locator.getAssetCallTable() != nullptr && !doEventActivatingCallback_(locator)) {
             Event* event {};
             {
                 auto lock {sead::makeScopedLock(*mUser->getSystem()->getModuleLockObj())};
                 event = mUser->getSystem()->allocEvent();
                 if (event == nullptr) {
-                    mUser->getSystem()->addError(Error::Type::EventPoolFull, mUser, "emit[%s] failed.", solveOffset<char*>(locator.getAssetCallTable()->keyNamePos));
+                    mUser->getSystem()->addError(
+                        Error::Type::EventPoolFull, mUser, "emit[%s] failed.",
+                        solveOffset<char*>(locator.getAssetCallTable()->keyNamePos));
                 }
                 else {
                     auto* asset_call_table {locator.getAssetCallTable()};
                     if (locator.get1())
                         event->setFlagBit(0);
-                    
+
                     auto trigger_type {locator.getTriggerType()};
                     auto* trigger_overwrite_param {locator.getTriggerOverwriteParam()};
 
-                    event->setOverwriteParam(trigger_type, trigger_overwrite_param, locator.getOverwriteBoneMtx());
+                    event->setOverwriteParam(trigger_type, trigger_overwrite_param,
+                                             locator.getOverwriteBoneMtx());
 
                     if (event->createRootContainer(this, *asset_call_table)) {
                         mEventList.pushBack(event);
@@ -348,7 +363,7 @@ void UserInstance::emitImpl(const Locator& locator, Handle* handle)
 
 void UserInstance::printLogEmitFailed(const char* /*unused*/, const char* /*unused*/, ...) const {}
 
-bool UserInstance::isDebugLogEnable(DebugLogFlag /*unused*/) const 
+bool UserInstance::isDebugLogEnable(DebugLogFlag /*unused*/) const
 {
     return false;
 }
@@ -364,12 +379,12 @@ void UserInstance::freeEventIfFadeOrKillCalled()
     }
 }
 
-s32 UserInstance::getCurrentResActionIdx(s32 idx) const 
+s32 UserInstance::getCurrentResActionIdx(s32 idx) const
 {
     return mTriggerCtrlMgr.getCurrentResActionIdx(idx);
 }
 
-bool UserInstance::searchAsset(Locator* locator, const char* name) 
+bool UserInstance::searchAsset(Locator* locator, const char* name)
 {
     locator->reset();
     if (mUser->getSystem()->isCallEnabled())
@@ -377,7 +392,7 @@ bool UserInstance::searchAsset(Locator* locator, const char* name)
     return false;
 }
 
-bool UserInstance::searchAsset(Locator* locator, u32 name_hash) 
+bool UserInstance::searchAsset(Locator* locator, u32 name_hash)
 {
     locator->reset();
     if (mUser->getSystem()->isCallEnabled())
@@ -397,11 +412,10 @@ bool UserInstance::searchAssetRecursive(Locator* locator, const char* name)
                     locator->setAssetCallTable(asset_ctb2);
                 return asset_ctb2 != nullptr;
             }
-            
+
             locator->setAssetCallTable(asset_ctb1);
             return true;
         }
-        
     }
 
     return false;
@@ -430,33 +444,33 @@ bool UserInstance::searchEmittingEvent(Handle* handle, const char* key_name) con
     return false;
 }
 
-void UserInstance::changeAction(const char* name, int p1, int p2) 
+void UserInstance::changeAction(const char* name, int p1, int p2)
 {
     auto* sys = mUser->getSystem();
     if (sys->isCallEnabled())
         mTriggerCtrlMgr.changeAction(name, p1, p2);
 }
 
-void UserInstance::changeAction(int p1, int p2, int p3) 
+void UserInstance::changeAction(int p1, int p2, int p3)
 {
     auto* sys = mUser->getSystem();
     if (sys->isCallEnabled())
         mTriggerCtrlMgr.changeAction(p1, p2, p3);
 }
 
-void UserInstance::setActionFrame(s32 index, s32 p2) 
+void UserInstance::setActionFrame(s32 index, s32 p2)
 {
     if (mUser->getSystem()->isCallEnabled())
         mTriggerCtrlMgr.setActionFrame(index, p2);
 }
 
-void UserInstance::stopAction(s32 index) 
+void UserInstance::stopAction(s32 index)
 {
     if (mUser->getSystem()->isCallEnabled())
         mTriggerCtrlMgr.stopAction(index);
 }
 
-bool UserInstance::isCurrentActionNeedToObserve(s32 index) const 
+bool UserInstance::isCurrentActionNeedToObserve(s32 index) const
 {
     if (mUser->getSystem()->isCallEnabled())
         return mTriggerCtrlMgr.isCurrentActionNeedToObserve(index);
@@ -464,7 +478,7 @@ bool UserInstance::isCurrentActionNeedToObserve(s32 index) const
     return false;
 }
 
-bool UserInstance::isCurrentActionNeedToCalc() const 
+bool UserInstance::isCurrentActionNeedToCalc() const
 {
     return mTriggerCtrlMgr.getActionNeedToCalcFlag() != 0;
 }
@@ -473,25 +487,21 @@ void UserInstance::setPropertyValue(u32 idx, s32 value)
 {
     if (mUser->getSystem()->isCallEnabled()) {
         if (mPropertyValueArray == nullptr) {
-            mUser->getSystem()->addError(Error::Type::PropertyOutOfRange, 
-                                         mUser, 
+            mUser->getSystem()->addError(Error::Type::PropertyOutOfRange, mUser,
                                          "There is no local property definition");
             return;
         }
-         
+
         if (mUser->getNumLocalProp() <= idx) {
-            mUser->getSystem()->addError(Error::Type::PropertyOutOfRange, 
-                                mUser, 
-                                "ix(=%d) is out of bound (mNumLocalProp=%d)", 
-                                idx, mUser->getNumLocalProp());
+            mUser->getSystem()->addError(Error::Type::PropertyOutOfRange, mUser,
+                                         "ix(=%d) is out of bound (mNumLocalProp=%d)", idx,
+                                         mUser->getNumLocalProp());
             return;
         }
 
         if (mUser->getPropertyDefinition(idx)->getType() == PropertyType::F32) {
-            mUser->getSystem()->addError(Error::Type::InvalidPropertyType, 
-                                mUser, 
-                                "local prop ix(=%d) is F32 type\n", 
-                                idx);
+            mUser->getSystem()->addError(Error::Type::InvalidPropertyType, mUser,
+                                         "local prop ix(=%d) is F32 type\n", idx);
             return;
         }
 
@@ -506,25 +516,21 @@ void UserInstance::setPropertyValue(u32 idx, f32 value)
 {
     if (mUser->getSystem()->isCallEnabled()) {
         if (mPropertyValueArray == nullptr) {
-            mUser->getSystem()->addError(Error::Type::PropertyOutOfRange, 
-                                         mUser, 
+            mUser->getSystem()->addError(Error::Type::PropertyOutOfRange, mUser,
                                          "There is no local property definition");
             return;
         }
-         
+
         if (mUser->getNumLocalProp() <= idx) {
-            mUser->getSystem()->addError(Error::Type::PropertyOutOfRange, 
-                                mUser, 
-                                "ix(=%d) is out of bound (mNumLocalProp=%d)", 
-                                idx, mUser->getNumLocalProp());
+            mUser->getSystem()->addError(Error::Type::PropertyOutOfRange, mUser,
+                                         "ix(=%d) is out of bound (mNumLocalProp=%d)", idx,
+                                         mUser->getNumLocalProp());
             return;
         }
 
         if (mUser->getPropertyDefinition(idx)->getType() != PropertyType::F32) {
-            mUser->getSystem()->addError(Error::Type::InvalidPropertyType, 
-                                mUser, 
-                                "local prop ix(=%d) is not F32 type\n", 
-                                idx);
+            mUser->getSystem()->addError(Error::Type::InvalidPropertyType, mUser,
+                                         "local prop ix(=%d) is not F32 type\n", idx);
             return;
         }
 
@@ -549,12 +555,12 @@ void UserInstance::setPropertyDefinition(u32 idx, const PropertyDefinition* prop
     linkPropertyDefinitionToValueStruct(idx, prop_define);
 }
 
-const char* UserInstance::getUserName() const 
+const char* UserInstance::getUserName() const
 {
     return mUser->getUserName();
 }
 
-void UserInstance::makeDebugString(sead::BufferedSafeString* debug_str, 
+void UserInstance::makeDebugString(sead::BufferedSafeString* debug_str,
                                    const DebugOperationParam& debug_op_param) const
 {
     debug_str->copy(getUserName());
@@ -563,12 +569,9 @@ void UserInstance::makeDebugString(sead::BufferedSafeString* debug_str,
         if (editor_setup_time != nullptr) {
             sead::CalendarTime calendar_time {};
             editor_setup_time->getCalendarTime(&calendar_time);
-            debug_str->appendWithFormat(" (%d/%d/%d %d:%d:%d)", 
-                                        calendar_time.getYear(), 
-                                        calendar_time.getMonth(),
-                                        calendar_time.getDay(),
-                                        calendar_time.getHour(),
-                                        calendar_time.getMinute(),
+            debug_str->appendWithFormat(" (%d/%d/%d %d:%d:%d)", calendar_time.getYear(),
+                                        calendar_time.getMonth(), calendar_time.getDay(),
+                                        calendar_time.getHour(), calendar_time.getMinute(),
                                         calendar_time.getSecond());
         }
     }
@@ -595,7 +598,7 @@ void UserInstance::makeDebugStringUserInformation(sead::BufferedSafeString* debu
 }
 
 // NON-MATCHING: uses 64-bit register instead of the expected 32-bit
-void UserInstance::makeDebugStringAction(sead::BufferedSafeString* debug_str, 
+void UserInstance::makeDebugStringAction(sead::BufferedSafeString* debug_str,
                                          const sead::SafeString& filter) const
 {
     if (debug_str != nullptr) {
@@ -603,7 +606,7 @@ void UserInstance::makeDebugStringAction(sead::BufferedSafeString* debug_str,
             debug_str->appendWithFormat("-- Action --\n");
         else
             debug_str->appendWithFormat("-- Action (filter [%s]) --\n", filter.cstr());
-        
+
         for (s32 i {0}; i < mUser->getNumActionSlot(); ++i) {
             sead::FixedSafeString<64> action_slot_name;
             if (mUser->getActionSlotNameTable() != nullptr)
@@ -620,18 +623,15 @@ void UserInstance::makeDebugStringAction(sead::BufferedSafeString* debug_str,
                     if (*mTriggerCtrlMgr.getCurrentActionName(i) == '\0') {
                         const char* action_slot {action_slot_name.cstr()};
                         s32 current_action_frame {mTriggerCtrlMgr.getCurrentActionFrame(i)};
-                        debug_str->appendWithFormat("[%s] no action (%d)\n", 
-                                                    action_slot, 
+                        debug_str->appendWithFormat("[%s] no action (%d)\n", action_slot,
                                                     current_action_frame);
                     }
                     else {
                         const char* action_slot {action_slot_name.cstr()};
                         const char* current_action_name {mTriggerCtrlMgr.getCurrentActionName(i)};
                         s32 current_action_frame {mTriggerCtrlMgr.getCurrentActionFrame(i)};
-                        debug_str->appendWithFormat("[%s] %s (%d)\n", 
-                                                    action_slot, 
-                                                    current_action_name, 
-                                                    current_action_frame);
+                        debug_str->appendWithFormat("[%s] %s (%d)\n", action_slot,
+                                                    current_action_name, current_action_frame);
                     }
                 }
             }
@@ -648,12 +648,12 @@ void UserInstance::makeDebugStringLocalProperty(sead::BufferedSafeString* debug_
             debug_str->appendWithFormat("-- Local Property --\n");
         else
             debug_str->appendWithFormat("-- Local Property (filter [%s]) --\n", filter.cstr());
-    
+
         for (s32 i {0}; i < mUser->getNumLocalProp(); ++i) {
             const char* property_name {""};
             PropertyDefinition* property_definition {mUser->getPropertyDefinition(i)};
             PropertyValueType* property_values {mPropertyValueArray};
-            
+
             if (property_definition != nullptr) {
                 if (property_definition->getPropertyName()->cstr() != nullptr)
                     property_name = property_definition->getPropertyName()->cstr();
@@ -671,24 +671,28 @@ void UserInstance::makeDebugStringLocalProperty(sead::BufferedSafeString* debug_
 
                 switch (property_definition->getType()) {
                 case PropertyType::Enum:
-                    entry_key = static_cast<EnumPropertyDefinition*>(property_definition)->searchEntryKeyByValue(value.valueInt);
-                    debug_str->appendWithFormat("[%s] %s (%d)\n", property_name, entry_key, value.valueInt);
+                    entry_key = static_cast<EnumPropertyDefinition*>(property_definition)
+                                    ->searchEntryKeyByValue(value.valueInt);
+                    debug_str->appendWithFormat("[%s] %s (%d)\n", property_name, entry_key,
+                                                value.valueInt);
                     break;
                 case PropertyType::S32:
                     if (value.valueInt >= 0)
                         entry_key = " ";
-                    debug_str->appendWithFormat("[%s] %s%d\n", property_name, entry_key, value.valueInt);
+                    debug_str->appendWithFormat("[%s] %s%d\n", property_name, entry_key,
+                                                value.valueInt);
                     break;
                 case PropertyType::F32:
                     if (value.valueFloat >= 0)
                         entry_key = " ";
-                    debug_str->appendWithFormat("[%s] %s%f\n", property_name, entry_key, value.valueFloat);
+                    debug_str->appendWithFormat("[%s] %s%f\n", property_name, entry_key,
+                                                value.valueFloat);
                     break;
                 }
             }
         }
     }
-} 
+}
 
 void UserInstance::setDebugLogFlag([[maybe_unused]] sead::BitFlag32 debug_log_flag) {}
 
@@ -711,7 +715,7 @@ void UserInstance::setRootMtx(const sead::Matrix34f* root_mtx)
     }
 }
 
-void UserInstance::setRootPos(const sead::Vector3f* root_pos) 
+void UserInstance::setRootPos(const sead::Vector3f* root_pos)
 {
     mRootPos = root_pos;
 }
@@ -727,7 +731,7 @@ void UserInstance::setRandomHistory(u32 key_name_pos1, u32 key_name_pos2)
                 random_history->nextKeyNamePos = key_name_pos2;
                 return;
             }
-    
+
             idx = j == -1 && random_history->prevKeyNamePos == 0 ? i : j;
         }
 
@@ -803,10 +807,14 @@ f32 UserInstance::getSortKey() const
     return mSortKey;
 }
 
-void UserInstance::printLogContainerSelect(const Event& /*unused*/, const char* /*unused*/, ...) const {}
+void UserInstance::printLogContainerSelect(const Event& /*unused*/, const char* /*unused*/,
+                                           ...) const
+{
+}
 void UserInstance::printLogEmitFailed(const Event& /*unused*/, const char* /*unused*/, ...) const {}
 
-const sead::SafeString& UserInstance::getContainerTypeName(const ResAssetCallTable& asset_call) const 
+const sead::SafeString&
+UserInstance::getContainerTypeName(const ResAssetCallTable& asset_call) const
 {
     auto& accessor {mUser->getUserResource()->getAccessor()};
     return accessor.getCallTableTypeName(asset_call);
@@ -838,34 +846,41 @@ void UserInstance::rebuild(const RebuildArg& arg)
 
     mRootPos = arg.rootPos;
 
-    mScale = arg._18 != nullptr ? arg._18 : &sead::Vector3f::ones;
+    mScale = arg.scale != nullptr ? arg.scale : &sead::Vector3f::ones;
 
     if (mParams[0] != nullptr) {
-        initModelAssetConnection_(ResMode::Rom, mUser->getSystem()->getParamDefineTable(ResMode::Rom), nullptr);
+        initModelAssetConnection_(ResMode::Rom,
+                                  mUser->getSystem()->getParamDefineTable(ResMode::Rom), nullptr);
     }
     if (mParams[1] != nullptr) {
-        initModelAssetConnection_(ResMode::Editor, mUser->getSystem()->getParamDefineTable(ResMode::Editor), nullptr);
+        initModelAssetConnection_(
+            ResMode::Editor, mUser->getSystem()->getParamDefineTable(ResMode::Editor), nullptr);
     }
-
 }
 
-u32 UserInstance::getDefaultGroup() const 
+u32 UserInstance::getDefaultGroup() const
 {
     return 0;
 }
 
 void UserInstance::onReset_() {}
 
-void UserInstance::freeInstanceParam_(UserInstanceParam* param, [[maybe_unused]] ResMode mode) 
+void UserInstance::freeInstanceParam_(UserInstanceParam* param, [[maybe_unused]] ResMode mode)
 {
     param->modelAssetConnectionBuffer.freeBuffer();
     param->randomHistoryBuffer.freeBuffer();
 }
 
-void UserInstance::onSetupInstanceParam_([[maybe_unused]] ResMode mode, [[maybe_unused]] sead::Heap* heap) {}
+void UserInstance::onSetupInstanceParam_([[maybe_unused]] ResMode mode,
+                                         [[maybe_unused]] sead::Heap* heap)
+{
+}
 bool UserInstance::doEventActivatingCallback_([[maybe_unused]] const Locator& locator)
 {
     return false;
 }
-void UserInstance::doEventActivatedCallback_([[maybe_unused]] const Locator& locator, [[maybe_unused]] Event* event) {}
+void UserInstance::doEventActivatedCallback_([[maybe_unused]] const Locator& locator,
+                                             [[maybe_unused]] Event* event)
+{
+}
 }  // namespace xlink2

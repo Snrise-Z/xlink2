@@ -39,17 +39,14 @@ public:
 
     class RebuildArg {
     public:
-        RebuildArg() = default;
+        RebuildArg();
 
         BoneMtx rootMtx;
         sead::Vector3f* rootPos;
-        sead::Vector3f* _18;
+        sead::Vector3f* scale;
     };
 
-    enum class ParamType : u8 {
-        Normal,
-        Editor
-    };
+    enum class ParamType : u8 { Normal, Editor };
 
     UserInstance(const CreateArg&, [[maybe_unused]] System*, User*, sead::Heap*);
     void destroy();
@@ -154,7 +151,8 @@ public:
     virtual void onSetupInstanceParam_([[maybe_unused]] ResMode, [[maybe_unused]] sead::Heap*);
     virtual void initModelAssetConnection_(ResMode, const ParamDefineTable*, sead::Heap*) = 0;
     virtual bool doEventActivatingCallback_([[maybe_unused]] const Locator&);
-    virtual void doEventActivatedCallback_([[maybe_unused]] const Locator&, [[maybe_unused]] Event*);
+    virtual void doEventActivatedCallback_([[maybe_unused]] const Locator&,
+                                           [[maybe_unused]] Event*);
 
     User* getUser() const { return mUser; }
     UserResource* getUserResource() const { return mUser->getUserResource(); }
@@ -188,7 +186,7 @@ protected:
     IUser* mIUser {};
     BoneMtx mRootMtx {};
     const sead::Vector3f* mRootPos {};
-    const sead::Vector3f* mScale {}; // Just a guess
+    const sead::Vector3f* mScale {};  // Just a guess
     f32 mSortKey {INFINITY};
     sead::BitFlag64 mValueChangedBitfield;
     PropertyValueType* mPropertyValueArray {};

@@ -72,13 +72,13 @@ protected:
     friend Event;
 
     sead::ListNode mListNode {};
-    Event* mpEvent{};
-    UserInstance* mpUserInstance{};
-    ResAssetCallTable* mpAssetCallTable{};
-    ContainerType mContainerType{ContainerType_Switch};
-    f32 mOverwriteDelay{};
-    ResTriggerOverwriteParam* mpTriggerOverwriteParam{};
-    BoneMtx mBoneMtx;
+    Event* mpEvent {};
+    UserInstance* mpUserInstance {};
+    ResAssetCallTable* mpAssetCallTable {};
+    ContainerType mContainerType {ContainerType_Switch};
+    f32 mOverwriteDelay {};
+    ResTriggerOverwriteParam* mpTriggerOverwriteParam {};
+    BoneMtx mBoneMtx {nullptr, true};
 };
 static_assert(sizeof(AssetExecutor) == 0x50, "Wrong size for 'xlink2::AssetExecutor'");
 }  // namespace xlink2

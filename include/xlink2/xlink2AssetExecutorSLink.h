@@ -9,11 +9,13 @@ class HandleSLink;
 
 class AssetExecutorSLink : public AssetExecutor {
 public:
+    explicit AssetExecutorSLink(Event* event) : AssetExecutor(event) {}
+
     ~AssetExecutorSLink() override;
 
     u32 calc() override;
     void* emitSound();
-    
+
     void _updateParam_();
     void updateParam_();
 
@@ -29,7 +31,7 @@ public:
     f32 getPlayingTime() const;
 
     bool activateImpl_() override;
-    
+
     void _updateParamFirst();
     void updateParamFirst();
 
@@ -53,16 +55,16 @@ public:
 private:
     sead::BitFlag8 mBitFlag;
     u32 _8;
-    ModelAssetConnection* mpModelAssetConnection;
-    aal::Emitter* mpEmitter;
+    ModelAssetConnection* mpModelAssetConnection {};
+    aal::Emitter* mpEmitter {};
     HandleSLink mHandle;
     sead::BitFlag16 mParamFlag;
     u16 _13;
-    f32 mVolume;
-    f32 mVolumeTv;
-    f32 mPitch;
-    f32 mLpf;
-    f32 mPriority;
+    f32 mVolume {1.0f};
+    f32 mVolumeTv {-1.0f};
+    f32 mPitch {1.0f};
+    f32 mLpf {0.0f};
+    f32 mPriority {1.0f};
     f32 mVelocityX;
     f32 mVelocityY;
     f32 mVelocityZ;

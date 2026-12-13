@@ -1,4 +1,6 @@
 #include "xlink2/xlink2SystemSLink.h"
+#include "xlink2/xlink2AssetExecutorSLink.h"
+#include "xlink2/xlink2HandleSLink.h"
 #include "xlink2/xlink2UserResourceSLink.h"
 
 namespace xlink2 {
@@ -16,14 +18,14 @@ SystemSLink::~SystemSLink()
     }
 }
 
-UserInstanceSLink* SystemSLink::createUserInstance(const UserInstanceSLink::CreateArgSLink& arg, 
+UserInstanceSLink* SystemSLink::createUserInstance(const UserInstanceSLink::CreateArgSLink& arg,
                                                    sead::Heap* heap, u32 i1)
 {
     {
         auto lock {sead::makeScopedLock(*sLockProxy)};
         User* user {searchUserOrCreate_(arg, heap, i1)};
         if (user != nullptr) {
-            auto* user_instance = new(heap) UserInstanceSLink(arg, this, user, heap);
+            auto* user_instance = new (heap) UserInstanceSLink(arg, this, user, heap);
             user->addInstance(user_instance);
             return user_instance;
         }
@@ -33,10 +35,31 @@ UserInstanceSLink* SystemSLink::createUserInstance(const UserInstanceSLink::Crea
 
 UserResource* SystemSLink::createUserResource(User* user, sead::Heap* heap)
 {
-    return new(heap) UserResourceSLink(user, heap);
+    return new (heap) UserResourceSLink(user, heap);
 }
 
-u32 SystemSLink::getResourceVersion() const 
+void SystemSLink::allocHandle(sead::Heap* heap)
+{
+    new (heap) HandleSLink;
+}
+
+// NON_MATCHING: the handle member is default-constructed from its member initialisers inline,
+// whereas the original calls aal::Handle::Handle() out of line; no other difference
+AssetExecutor* SystemSLink::allocAssetExecutor(Event* event)
+{
+    auto* executor {
+        static_cast<AssetExecutorSLink*>(mAssetExecutorHeap->alloc(sizeof(AssetExecutorSLink)))};
+    if (executor != nullptr) {
+        new (executor) AssetExecutorSLink(event);
+        return executor;
+    }
+
+    addError(Error::Type::OutOfMemory, event->getUserInstance()->getUser(),
+             "SystemSLink::allocAssetExecutor failed.");
+    return nullptr;
+}
+
+u32 SystemSLink::getResourceVersion() const
 {
     return 28;
 }
@@ -46,12 +69,12 @@ sead::SafeString* SystemSLink::getModuleName() const
     return &sModuleNameSLink;
 }
 
-u32 SystemSLink::getUserParamNum() const 
+u32 SystemSLink::getUserParamNum() const
 {
     return 8;
 }
 
-bool SystemSLink::isEnableUserAssetInfoReadable() 
+bool SystemSLink::isEnableUserAssetInfoReadable()
 {
     return false;
 }
@@ -74,7 +97,8 @@ void SystemSLink::genMessage([[maybe_unused]] sead::hostio::Context* ctx)
 #endif
 }
 
-void SystemSLink::listenPropertyEvent([[maybe_unused]] const sead::hostio::PropertyEvent* property_event)
+void SystemSLink::listenPropertyEvent(
+    [[maybe_unused]] const sead::hostio::PropertyEvent* property_event)
 {
 #ifdef SEAD_DEBUG
 #endif
@@ -105,19 +129,21 @@ void SystemSLink::drawInformationEvent_([[maybe_unused]] sead::TextWriter* text_
 #endif
 }
 
-void SystemSLink::drawInformationEmitter_([[maybe_unused]] UserInstance* user_instance, 
-                                          [[maybe_unused]] sead::DrawContext* draw_context, 
-                                          [[maybe_unused]] sead::TextWriter* text_writer, 
-                                          [[maybe_unused]] const sead::Camera& camera, 
-                                          [[maybe_unused]] const sead::Projection& projection, 
+void SystemSLink::drawInformationEmitter_([[maybe_unused]] UserInstance* user_instance,
+                                          [[maybe_unused]] sead::DrawContext* draw_context,
+                                          [[maybe_unused]] sead::TextWriter* text_writer,
+                                          [[maybe_unused]] const sead::Camera& camera,
+                                          [[maybe_unused]] const sead::Projection& projection,
                                           [[maybe_unused]] const sead::Viewport& viewport) const
 {
 #ifdef SEAD_DEBUG
 #endif
 }
 
-ILockProxy* SystemSLink::getModuleLockObj() const 
+ILockProxy* SystemSLink::getModuleLockObj() const
 {
     return sLockProxy;
 }
+
+SEAD_SINGLETON_DISPOSER_IMPL(SystemSLink)
 }  // namespace xlink2
