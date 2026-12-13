@@ -7,7 +7,6 @@
 
 namespace xlink2 {
 class PropertyTriggerCtrl : TriggerCtrl {
-    
 public:
     PropertyTriggerCtrl(UserInstance*, sead::Buffer<ModelTriggerConnection>*, s32, bool,
                         const ResProperty*, ResMode);
@@ -20,7 +19,7 @@ private:
     const ResProperty* mResProperty {};
     s32 mPropertyIndex {0};
     PropertyValueType mPropertyValue {};
-    bool _2 {true};
+    bool mIsDirty {true};
     bool mIsGlobalProperty {};
 };
 static_assert(sizeof(PropertyTriggerCtrl) == 0x30, "xlink2::PropertyTriggerCtrl size mismatch");

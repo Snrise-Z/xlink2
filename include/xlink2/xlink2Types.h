@@ -9,12 +9,12 @@ enum class ClipType {
 };
 
 enum class CompareType : s32 {
-    NotEqual,
-    LessThanOrEqual,
-    LessThan,
-    GreaterThanOrEqual,
-    GreaterThan,
     Equal,
+    GreaterThan,
+    GreaterThanOrEqual,
+    LessThan,
+    LessThanOrEqual,
+    NotEqual,
 };
 
 enum ContainerType {
@@ -46,20 +46,14 @@ enum class PropertyType : u32 {
     F32,
 };
 
-enum class TriggerType : s32 {
-    Action = 0,
-    Property = 1,
-    Always = 2,
-    None = 3,
-    Invalid = -1
-};
+enum class TriggerType : s32 { Action = 0, Property = 1, Always = 2, None = 3, Invalid = -1 };
 
 enum class ValueReferenceType {
-    Direct,                           
-    String,                           
-    Curve,                            
-    Random,                           
-    ArrangeGroup,                      
+    Direct,
+    String,
+    Curve,
+    Random,
+    ArrangeGroup,
     Bitflag,
     Random2Pow,
     Random3Pow,
@@ -81,4 +75,4 @@ struct PropertyValueType {
         s32 valueInt;
     };
 };
-}
+}  // namespace xlink2
