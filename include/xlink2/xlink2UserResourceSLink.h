@@ -15,7 +15,7 @@ public:
     UserResourceSLink(User*, [[maybe_unused]] sead::Heap*);
     ~UserResourceSLink() override;
 
-    const ResParam* getUserParam() const;
+    const UserResourceParamSLink::UserParamSLink* getUserParam() const;
 
     void solveIsLoop(aal::IAssetInfoReadable*);
     void solveIsLoop_(UserResourceParam*, const ParamDefineTable*, aal::IAssetInfoReadable*);

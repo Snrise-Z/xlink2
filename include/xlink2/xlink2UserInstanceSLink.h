@@ -74,6 +74,7 @@ public:
     void fadeIfLoopSound();
 
     void setAssetInfoReader(aal::IAssetInfoReadable*);
+    aal::IAssetInfoReadable* getAssetInfoReader() const { return mAssetInfoReader; }
 
     s32 getSoundSourceNum() const;
     const ResourceAccessorSLink& getResourceAccessor() const;
