@@ -1,6 +1,8 @@
 #include <cstdarg>
 #include <math/seadMathCalcCommon.h>
+#include <math/seadVector.h>
 
+#include "xlink2/xlink2PropertyDefinition.h"
 #include "xlink2/xlink2ResourceAccessor.h"
 #include "xlink2/xlink2Resource.h"
 #include "xlink2/xlink2UserResource.h"
@@ -800,6 +802,86 @@ ValueReferenceType ResourceAccessor::getParamType(const ResAssetCallTable& asset
     }
 
     return ValueReferenceType::Direct;
+}
+
+// NON_MATCHING: the property value is materialized in a general-purpose register and the two
+// PropertyValueType interpretations are selected with a conditional move, instead of the value
+// being read once as a float and only converted in the integer case.
+f32 ResourceAccessor::getCurveValue(const ResCurveCallTable& curve_call_table,
+                                    const UserInstance* user_instance) const
+{
+    if (mpUserResource == nullptr)
+        return 0.0f;
+
+    f32 value {INFINITY};
+
+    if (curve_call_table.propIdx < 0)
+        return value;
+
+    const PropertyDefinition* prop_define {};
+    PropertyValueType prop_value {};
+    s32 prop_idx {};
+
+    if (curve_call_table.isPropGlobal == 1) {
+        prop_idx = curve_call_table.localPropertyNameIdx;
+        if (prop_idx < 0)
+            return value;
+
+        prop_define = mpSystem->getPropertyDefinition(prop_idx);
+        if (prop_define == nullptr)
+            return value;
+
+        prop_value = mpSystem->getPropertyValue(prop_idx);
+    }
+    else {
+        UserResourceParam* user_param {mpUserResource->getParam()};
+        prop_idx = user_param->localPropertyIdxBuffer[curve_call_table.localPropertyNameIdx];
+        if (prop_idx < 0)
+            return value;
+
+        prop_define = user_instance->getUser()->getPropertyDefinition(prop_idx);
+        if (prop_define == nullptr)
+            return value;
+
+        prop_value = user_instance->getPropertyValue(prop_idx);
+    }
+
+    f32 curve_point_x {};
+    if (prop_define->getType() == PropertyType::F32)
+        curve_point_x = prop_value.valueFloat;
+    else
+        curve_point_x = static_cast<f32>(prop_value.valueInt);
+
+    const sead::Vector2f* curve_point_table {
+        mpUserResource->getParam()->pCommonResourceParam->curvePointTable};
+    const sead::Vector2f* point {curve_point_table + curve_call_table.curvePointStartPos};
+    if (curve_point_table == nullptr || point == nullptr)
+        return value;
+
+    s32 num_point {curve_call_table.numPoint};
+    if (num_point > 0 && curve_call_table.curveType == 0) {
+        for (s32 i {0}; i < num_point; ++i) {
+            if (curve_point_x == point[i].x) {
+                value = point[i].y;
+                break;
+            }
+
+            if (curve_point_x < point[i].x) {
+                if (i == 0)
+                    value = point[i].y;
+                else
+                    value = point[i - 1].y +
+                            (curve_point_x - point[i - 1].x) *
+                                ((point[i].y - point[i - 1].y) / (point[i].x - point[i - 1].x));
+                break;
+            }
+        }
+    }
+
+    if (value == INFINITY)
+        value = point[num_point - 1].y;
+
+    return value;
 }
 
 // NON-MATCHING: swapped registers

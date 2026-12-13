@@ -48,9 +48,10 @@ bool RandomContainer::start()
         for (s32 j {child_start_idx}; condition; ++j) {
             ResAssetCallTable* asset_ctb_item {user_resource->getAssetCallTableItem(j)};
             if (asset_ctb_item->conditionPos != 0) {
-                auto* condition_param {solveOffset<ResRandomCondition>(asset_ctb_item->conditionPos)};
+                auto* condition_param {
+                    solveOffset<ResRandomCondition>(asset_ctb_item->conditionPos)};
                 weight += condition_param->weight;
-            
+
                 if (random_f32 < weight)
                     return createChildContainer(*asset_ctb_item, user_instance, nullptr) != nullptr;
             }
@@ -62,4 +63,92 @@ bool RandomContainer::start()
 }
 
 RandomContainer2::~RandomContainer2() = default;
-} // namespace xlink2
+
+// NON_MATCHING: the single-child case is written out explicitly and the optimizer assigns the
+// random-history and user-resource temporaries to opposite registers, so only block layout and
+// register allocation differ.
+bool RandomContainer2::start()
+{
+    UserInstance* user_instance {mpEvent->getUserInstance()};
+
+    if (sRandomContainerCallbackFunc != nullptr) {
+        ResAssetCallTable* callback_result {
+            sRandomContainerCallbackFunc(user_instance, mpAssetCallTable)};
+        if (callback_result != nullptr)
+            return createChildContainer_(*callback_result, nullptr) != nullptr;
+    }
+
+    ResContainerParam* param {ResourceUtil::getResContainerParam(*mpAssetCallTable)};
+    s32 child_start_idx {param->childrenStartIndex};
+    s32 child_end_idx {param->childrenEndIndex};
+    u32 random_history {user_instance->searchRandomHistory(mpAssetCallTable->keyNamePos)};
+    UserResource* user_resource {user_instance->getUserResource()};
+
+    f32 total_weight {0};
+    if (child_start_idx == child_end_idx) {
+        ResAssetCallTable* asset_ctb_item {user_resource->getAssetCallTableItem(child_start_idx)};
+        if (asset_ctb_item->conditionPos != 0) {
+            auto* condition_param {solveOffset<ResRandomCondition>(asset_ctb_item->conditionPos)};
+            total_weight += condition_param->weight;
+        }
+    }
+    else {
+        for (s32 i {child_start_idx}; i <= child_end_idx; ++i) {
+            ResAssetCallTable* asset_ctb_item {user_resource->getAssetCallTableItem(i)};
+            if (asset_ctb_item->conditionPos != 0 && asset_ctb_item->keyNamePos != random_history) {
+                auto* condition_param {
+                    solveOffset<ResRandomCondition>(asset_ctb_item->conditionPos)};
+                total_weight += condition_param->weight;
+            }
+        }
+    }
+
+    if (total_weight > 0) {
+        f32 weight {0};
+        auto* system {user_instance->getUser()->getSystem()};
+        f32 random_f32 {(system->getRandom()->getF32() * total_weight) + 0.0f};
+
+        if (child_start_idx == child_end_idx) {
+            ResAssetCallTable* asset_ctb_item {
+                user_resource->getAssetCallTableItem(child_start_idx)};
+            if (asset_ctb_item->conditionPos != 0) {
+                auto* condition_param {
+                    solveOffset<ResRandomCondition>(asset_ctb_item->conditionPos)};
+                weight += condition_param->weight;
+
+                if (random_f32 < weight) {
+                    if (createChildContainer(*asset_ctb_item, user_instance, nullptr) != nullptr) {
+                        user_instance->setRandomHistory(mpAssetCallTable->keyNamePos,
+                                                        asset_ctb_item->keyNamePos);
+                        return true;
+                    }
+                    return false;
+                }
+            }
+        }
+        else {
+            for (s32 i {child_start_idx}; i <= child_end_idx; ++i) {
+                ResAssetCallTable* asset_ctb_item {user_resource->getAssetCallTableItem(i)};
+                if (asset_ctb_item->conditionPos != 0 &&
+                    asset_ctb_item->keyNamePos != random_history) {
+                    auto* condition_param {
+                        solveOffset<ResRandomCondition>(asset_ctb_item->conditionPos)};
+                    weight += condition_param->weight;
+
+                    if (random_f32 < weight) {
+                        if (createChildContainer(*asset_ctb_item, user_instance, nullptr) !=
+                            nullptr) {
+                            user_instance->setRandomHistory(mpAssetCallTable->keyNamePos,
+                                                            asset_ctb_item->keyNamePos);
+                            return true;
+                        }
+                        return false;
+                    }
+                }
+            }
+        }
+    }
+
+    return false;
+}
+}  // namespace xlink2

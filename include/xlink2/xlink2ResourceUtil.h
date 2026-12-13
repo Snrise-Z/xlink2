@@ -11,7 +11,9 @@ public:
     static ResSwitchContainerParam* getResSwitchContainerParam(const ResAssetCallTable&);
     static ResSequenceContainerParam* getResSequenceContainerParam(const ResAssetCallTable&);
 
-    static TriggerType getActionTriggerType(const ResActionTrigger& action_trigger)
+    // The original binary also keeps a standalone copy of this helper, so force its emission even
+    // though every in-tree caller inlines it.
+    __attribute__((used)) static TriggerType getActionTriggerType(const ResActionTrigger& action_trigger)
     {
         
         if (action_trigger.flag.isOnBit(2))
