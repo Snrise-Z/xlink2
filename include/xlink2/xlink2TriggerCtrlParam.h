@@ -11,13 +11,13 @@ class AlwaysTriggerCtrl;
 class TriggerCtrl;
 
 struct TriggerCtrlParam {
-    sead::Buffer<ModelTriggerConnection> _0x0;
-    sead::Buffer<ModelTriggerConnection> _0x10;
-    sead::Buffer<ModelTriggerConnection> _0x20;
+    sead::Buffer<ModelTriggerConnection> actionTriggerConnectionBuffer;
+    sead::Buffer<ModelTriggerConnection> propertyTriggerConnectionBuffer;
+    sead::Buffer<ModelTriggerConnection> alwaysTriggerConnectionBuffer;
     sead::Buffer<ActionTriggerCtrl*> actionTriggerCtrlBuffer;
     sead::Buffer<PropertyTriggerCtrl*> localPropertyTriggerCtrlBuffer;
     sead::Buffer<PropertyTriggerCtrl*> globalPropertyTriggerCtrlBuffer;
-    AlwaysTriggerCtrl* alwaysTriggerCtrl;
+    AlwaysTriggerCtrl* alwaysTriggerCtrl {};
     sead::PtrArray<TriggerCtrl> allTriggerCtrls;
 };
 static_assert(sizeof(TriggerCtrlParam) == 0x78, "xlink::TriggerCtrlParam size mismatch");

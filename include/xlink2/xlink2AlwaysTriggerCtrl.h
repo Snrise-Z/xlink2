@@ -3,7 +3,7 @@
 #include "xlink2/xlink2TriggerCtrl.h"
 
 namespace xlink2 {
-class AlwaysTriggerCtrl : TriggerCtrl {
+class AlwaysTriggerCtrl : public TriggerCtrl {
 public:
     AlwaysTriggerCtrl(UserInstance* user_instance, sead::Buffer<ModelTriggerConnection>* buffer);
 
@@ -14,7 +14,7 @@ public:
     ~AlwaysTriggerCtrl() override;
 
 private:
-    bool mIsActive{true};
+    bool mIsActive {true};
 };
 static_assert(sizeof(AlwaysTriggerCtrl) == 0x20, "Wrong size for 'xlink2::AlwaysTriggerCtrl'");
 

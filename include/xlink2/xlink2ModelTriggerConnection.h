@@ -5,12 +5,12 @@
 
 namespace xlink2 {
 struct ModelTriggerConnection {
-    BoneMtx rootMtx;
+    BoneMtx rootMtx {nullptr, 1};
     Handle handle;
-    s16 entryValue;
-    bool isActive;
+    s16 entryValue {-1};
+    bool isActive {false};
     // Set when this connection's event is carried over to a trigger of the new action.
-    bool isContinued;
+    bool isContinued {false};
 
     ~ModelTriggerConnection() {}
 };

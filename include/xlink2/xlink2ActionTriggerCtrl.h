@@ -6,7 +6,7 @@
 #include "xlink2/xlink2UserInstance.h"
 
 namespace xlink2 {
-class ActionTriggerCtrl : TriggerCtrl {
+class ActionTriggerCtrl : public TriggerCtrl {
 public:
     ActionTriggerCtrl(UserInstance*, sead::Buffer<ModelTriggerConnection>*, ResActionSlot*);
 

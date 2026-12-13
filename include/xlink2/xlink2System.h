@@ -192,6 +192,7 @@ public:
 
     const PropertyDefinition* getPropertyDefinition(u32 idx) const { return mGlobalPropertyDefinitions[idx]; }
     PropertyValueType getPropertyValue(u32 idx) const { return mGlobalPropertyValues[idx]; }
+    u32 getNumGlobalProperty() const { return mNumGlobalProperty; }
 
     const DebugOperationParam& getDebugOperationParam() { return mIsOperationOREnabled ? mDebugOperationParamOR : mDebugOperationParamEditor; }
 
