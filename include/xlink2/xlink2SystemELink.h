@@ -56,7 +56,8 @@ public:
     void preDrawInformation_([[maybe_unused]] sead::TextWriter* text_writer) const override;
     void postDrawInformation_([[maybe_unused]] sead::TextWriter* text_writer) const override;
 
-    void drawInformationSystemDetail_([[maybe_unused]] sead::TextWriter* text_writer) const override;
+    void
+    drawInformationSystemDetail_([[maybe_unused]] sead::TextWriter* text_writer) const override;
     void drawInformationEvent_([[maybe_unused]] sead::TextWriter* text_writer) const override;
 
     void makeDebugAssetInformationString(s32, sead::BufferedSafeString*, sead::BufferedSafeString&,
@@ -67,6 +68,10 @@ public:
     ILockProxy* getModuleLockObj() const override;
 
     IEventCallbackELink* getEventCallback() const { return mEventCallback; }
+
+    GroupTable* getGroupTable() const { return mGroupTable; }
+    OneEmitterMgr* getOneEmitterMgr() { return &mOneEmitterMgr; }
+    sead::ptcl::PtclSystem* getPtclSystem() const { return mPtclSystem; }
 
 private:
     sead::ptcl::PtclSystem* mPtclSystem {};  // 0x7f8

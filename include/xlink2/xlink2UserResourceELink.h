@@ -18,7 +18,8 @@ public:
     SolvedAssetParamELink* getSolvedAssetParameterELink(const ResAssetCallTable&) const;
 
     void solveResourceForChangeEset();
-    void solveAssetParam_(UserResourceParamELink*, const ParamDefineTable*, PtclResourceAccessorELink*);
+    void solveAssetParam_(UserResourceParamELink*, const ParamDefineTable*,
+                          PtclResourceAccessorELink*);
 
     UserResourceParamELink* allocResourceParam_(sead::Heap*) override;
     void freeResourceParam_(UserResourceParam*) override;
@@ -34,7 +35,7 @@ public:
     const ResourceAccessorELink& getResourceAccessor() const { return mAccessor; }
 
 private:
-    bool _0x28;
+    bool mHasOneEmitterInstance;
     ResourceAccessorELink mAccessor;
 };
 static_assert(sizeof(UserResourceELink) == 0x50, "'xlink2::UserResourceELink' size mismatch");
