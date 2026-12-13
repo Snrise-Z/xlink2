@@ -6,7 +6,7 @@ namespace xlink2 {
 class MonoContainer : public ContainerBase {
 public:
     ~MonoContainer() override;
-    
+
     bool calc() override;
 
     bool killOneTimeEvent() override;
@@ -21,7 +21,7 @@ public:
     bool start() override;
 
 private:
-    f32 mOverwriteDuration;
-    f32 mDelay;
+    f32 mOverwriteDuration {-1.0f};
+    f32 mDelay {-1.0f};
 };
 }  // namespace xlink2

@@ -3,7 +3,7 @@
 #include "xlink2/xlink2ContainerBase.h"
 
 namespace xlink2 {
-class BlendContainer : ContainerBase {
+class BlendContainer : public ContainerBase {
 public:
     ~BlendContainer() override;
     bool initialize(Event* event, const ResAssetCallTable& asset_ctb) override;

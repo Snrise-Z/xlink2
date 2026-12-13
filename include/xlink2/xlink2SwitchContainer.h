@@ -5,7 +5,7 @@
 #include "xlink2/xlink2ContainerBase.h"
 
 namespace xlink2 {
-class SwitchContainer : ContainerBase {
+class SwitchContainer : public ContainerBase {
 public:
     ~SwitchContainer() override;
 

@@ -5,7 +5,7 @@
 #include "xlink2/xlink2ContainerBase.h"
 
 namespace xlink2 {
-class SequenceContainer : ContainerBase {
+class SequenceContainer : public ContainerBase {
 public:
     ~SequenceContainer() override;
 
@@ -18,6 +18,6 @@ public:
     bool callChildSequence_(s32);
 
 private:
-    s32 mSequenceIndex;
+    s32 mSequenceIndex {-1};
 };
 }  // namespace xlink2

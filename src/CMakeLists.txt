@@ -6,6 +6,7 @@ target_sources(${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}AssetExecutorSLink.cpp
     ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}BlendContainer.cpp
     ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}ContainerBase.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}ContainerCreator.cpp
     ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}DebugOperationParam.cpp
     ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}EditorBuffer.cpp
     ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}EnumPropertyDefinition.cpp
@@ -13,7 +14,10 @@ target_sources(${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}Event.cpp
     ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}EventELink.cpp
     ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}EventSLink.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}FixedEnumPropertyDefinition.cpp
     ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}GroupTable.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}HandleELink.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}HoldMgr.cpp
     ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}IEventCallbackELink.cpp
     ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}IEventCallbackSLink.cpp
     ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}IUser.cpp

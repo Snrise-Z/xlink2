@@ -5,7 +5,7 @@
 namespace xlink2 {
 class ContainerCreator {
 public:
-    constexpr static u64 sContainerSizeMax = 0x38;
+    static const u64 sContainerSizeMax;
 
     static ContainerBase* CreateContainer(Event*, const ResAssetCallTable&);
 };
