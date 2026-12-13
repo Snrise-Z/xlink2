@@ -8,8 +8,8 @@
 #include <heap/seadHeap.h>
 #include <hostio/seadHostIONode.h>
 
-#include "xlink2/xlink2ErrorMgr.h"
 #include "xlink2/xlink2DebugOperationParam.h"
+#include "xlink2/xlink2ErrorMgr.h"
 #include "xlink2/xlink2ILockProxy.h"
 #include "xlink2/xlink2ResMode.h"
 #include "xlink2/xlink2Resource.h"
@@ -18,7 +18,7 @@
 namespace sead {
 class PrimitiveRenderer;
 class PrimitiveDrawer;
-}
+}  // namespace sead
 
 namespace xlink2 {
 class AssetExecutor;
@@ -48,11 +48,11 @@ public:
         void begin(const sead::Camera&, const sead::Projection&);
 
         void setModelMatrix(const sead::Matrix34f&);
-        
+
         void drawAxis(const sead::Vector3f&, f32);
 
         void end();
-        
+
     private:
         sead::PrimitiveRenderer* mpPrimitiveRenderer;
         sead::PrimitiveDrawer* mpPrimitiveDrawer;
@@ -70,13 +70,13 @@ public:
     User* searchUser(const char*, sead::Heap*, u32) const;
     s32 searchUserIgnoreHeap(const char*, User**, s32) const;
 
-    virtual void drawInformation([[maybe_unused]] sead::DrawContext* ctx, 
+    virtual void drawInformation([[maybe_unused]] sead::DrawContext* ctx,
                                  [[maybe_unused]] sead::TextWriter* text_writer) const;
 
-    virtual void drawInformation3D([[maybe_unused]] sead::DrawContext* ctx, 
-                                   [[maybe_unused]] const sead::Camera& camera, 
-                                   [[maybe_unused]] const sead::Projection& projection, 
-                                   [[maybe_unused]] const sead::Viewport& viewport, 
+    virtual void drawInformation3D([[maybe_unused]] sead::DrawContext* ctx,
+                                   [[maybe_unused]] const sead::Camera& camera,
+                                   [[maybe_unused]] const sead::Projection& projection,
+                                   [[maybe_unused]] const sead::Viewport& viewport,
                                    [[maybe_unused]] f32 f1) const;
 
     void makeDebugStringGlobalProperty(sead::BufferedSafeString*, const sead::SafeString&) const;
@@ -117,27 +117,24 @@ public:
 
     void drawInformationInstance3D_(UserInstance*, sead::DrawContext*, sead::TextWriter*) const;
 
-    void drawInformationInstance3D_([[maybe_unused]] UserInstance*, 
-                                    [[maybe_unused]] sead::DrawContext*, 
+    void drawInformationInstance3D_([[maybe_unused]] UserInstance*,
+                                    [[maybe_unused]] sead::DrawContext*,
                                     [[maybe_unused]] sead::TextWriter*,
-                                    [[maybe_unused]] const sead::Camera&, 
+                                    [[maybe_unused]] const sead::Camera&,
                                     [[maybe_unused]] const sead::Projection&,
                                     [[maybe_unused]] const sead::Viewport&) const;
 
-    void drawText3D_([[maybe_unused]] const sead::Matrix34f&, 
-                     [[maybe_unused]] const sead::Vector2f&, 
+    void drawText3D_([[maybe_unused]] const sead::Matrix34f&,
+                     [[maybe_unused]] const sead::Vector2f&,
                      [[maybe_unused]] const sead::SafeString&,
-                     [[maybe_unused]] const sead::SafeString&, 
-                     [[maybe_unused]] sead::TextWriter*, 
+                     [[maybe_unused]] const sead::SafeString&, [[maybe_unused]] sead::TextWriter*,
                      [[maybe_unused]] IUser*) const;
 
-    void drawText3D_([[maybe_unused]] const sead::Matrix34f&, 
-                     [[maybe_unused]] const sead::Vector2f&, 
+    void drawText3D_([[maybe_unused]] const sead::Matrix34f&,
+                     [[maybe_unused]] const sead::Vector2f&,
                      [[maybe_unused]] const sead::SafeString&,
-                     [[maybe_unused]] const sead::SafeString&, 
-                     [[maybe_unused]] sead::TextWriter*, 
-                     [[maybe_unused]] const sead::Camera&,
-                     [[maybe_unused]] const sead::Projection&, 
+                     [[maybe_unused]] const sead::SafeString&, [[maybe_unused]] sead::TextWriter*,
+                     [[maybe_unused]] const sead::Camera&, [[maybe_unused]] const sead::Projection&,
                      [[maybe_unused]] const sead::Viewport&) const;
 
     void writeBlinkText_(const sead::SafeString&, sead::TextWriter*) const;
@@ -190,11 +187,17 @@ public:
 
     HoldMgr* getHoldMgr() const { return mHoldMgr; }
 
-    const PropertyDefinition* getPropertyDefinition(u32 idx) const { return mGlobalPropertyDefinitions[idx]; }
+    const PropertyDefinition* getPropertyDefinition(u32 idx) const
+    {
+        return mGlobalPropertyDefinitions[idx];
+    }
     PropertyValueType getPropertyValue(u32 idx) const { return mGlobalPropertyValues[idx]; }
     u32 getNumGlobalProperty() const { return mNumGlobalProperty; }
 
-    const DebugOperationParam& getDebugOperationParam() { return mIsOperationOREnabled ? mDebugOperationParamOR : mDebugOperationParamEditor; }
+    const DebugOperationParam& getDebugOperationParam()
+    {
+        return mIsOperationOREnabled ? mDebugOperationParamOR : mDebugOperationParamEditor;
+    }
 
     virtual UserResource* createUserResource(User* user, sead::Heap* heap) = 0;
     virtual void allocHandle(sead::Heap* heap) = 0;
@@ -210,12 +213,13 @@ public:
 
     virtual void preDrawInformation_([[maybe_unused]] sead::TextWriter* text_writer) const;
     virtual void postDrawInformation_([[maybe_unused]] sead::TextWriter* text_writer) const;
-    virtual void drawInformationSystemDetail_([[maybe_unused]] sead::TextWriter* text_writer) const = 0;
+    virtual void
+    drawInformationSystemDetail_([[maybe_unused]] sead::TextWriter* text_writer) const = 0;
     virtual void drawInformationEvent_([[maybe_unused]] sead::TextWriter* text_writer) const = 0;
-    virtual void drawInformationEmitter_([[maybe_unused]] UserInstance*, 
-                                         [[maybe_unused]] sead::DrawContext*, 
-                                         [[maybe_unused]] sead::TextWriter*, 
-                                         [[maybe_unused]] const sead::Camera&, 
+    virtual void drawInformationEmitter_([[maybe_unused]] UserInstance*,
+                                         [[maybe_unused]] sead::DrawContext*,
+                                         [[maybe_unused]] sead::TextWriter*,
+                                         [[maybe_unused]] const sead::Camera&,
                                          [[maybe_unused]] const sead::Projection&,
                                          [[maybe_unused]] const sead::Viewport&) const;
 
@@ -234,7 +238,7 @@ protected:
     bool mIsGlobalPropFixed {};
     ErrorMgr* mErrorMgr {};
     HoldMgr* mHoldMgr {};
-    s32 _0x70 {-1};
+    s32 mIsSLink {-1};  // 0x70 (1 for SystemSLink, 0 for SystemELink)
     bool mIsCallEnabled {true};
     sead::Heap* mUserCreateHeap {};
     f32 _0x80 {1.0f};

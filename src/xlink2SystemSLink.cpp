@@ -1,6 +1,12 @@
 #include "xlink2/xlink2SystemSLink.h"
+
+#include <heap/seadUnitHeap.h>
+
 #include "xlink2/xlink2AssetExecutorSLink.h"
+#include "xlink2/xlink2ContainerCreator.h"
+#include "xlink2/xlink2EventSLink.h"
 #include "xlink2/xlink2HandleSLink.h"
+#include "xlink2/xlink2LockProxy.h"
 #include "xlink2/xlink2UserResourceSLink.h"
 
 namespace xlink2 {
@@ -16,6 +22,36 @@ SystemSLink::~SystemSLink()
         delete sLockProxy;
         sLockProxy = nullptr;
     }
+}
+
+// NON_MATCHING: the compiler hoists the independent loads of the container heap size constant
+// and the string vtable above the store of the event pool pointer; the emitted code is otherwise
+// identical.
+void SystemSLink::initialize(aal::System* aal_system, sead::Heap* heap, sead::Heap* primary_heap,
+                             u32 max_num_event_pool, ILockProxy* lock)
+{
+    mIsSLink = 1;
+    initSystem_(heap, primary_heap, max_num_event_pool);
+    mAalSystem = aal_system;
+
+    if (lock == nullptr) {
+        sLockProxy = new (heap) LockProxy<sead::SpinLock>();
+        mIsAllocatedLock = true;
+    }
+    else {
+        sLockProxy = lock;
+    }
+
+    mpEventPool = new (heap) EventSLink[max_num_event_pool];
+
+    mContainerHeap = sead::UnitHeap::create(
+        max_num_event_pool * ContainerCreator::sContainerSizeMax * 2 + 0x108,
+        sead::SafeString {"xlinkContainer"}, ContainerCreator::sContainerSizeMax, 4, heap, true);
+    mAssetExecutorHeap = sead::UnitHeap::create(
+        max_num_event_pool * sizeof(AssetExecutorSLink) + 0x108,
+        sead::SafeString {"xlinkAssetExecutor"}, sizeof(AssetExecutorSLink), 4, heap, true);
+
+    mpEventCallback = nullptr;
 }
 
 UserInstanceSLink* SystemSLink::createUserInstance(const UserInstanceSLink::CreateArgSLink& arg,
