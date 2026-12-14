@@ -3,8 +3,8 @@
 #include <math/seadVector.h>
 
 #include "xlink2/xlink2PropertyDefinition.h"
-#include "xlink2/xlink2ResourceAccessor.h"
 #include "xlink2/xlink2Resource.h"
+#include "xlink2/xlink2ResourceAccessor.h"
 #include "xlink2/xlink2UserResource.h"
 #include "xlink2/xlink2Util.h"
 
@@ -86,9 +86,10 @@ ContainerType ResourceAccessor::getCallTableType(const ResAssetCallTable& asset_
 
         case 4:
             return ContainerType_Sequence;
-            
+
         default:
-            setError_("[%s] invalid container type(=%d)", getKeyName(asset_ctb), container_param->type);
+            setError_("[%s] invalid container type(=%d)", getKeyName(asset_ctb),
+                      container_param->type);
         }
     }
 
@@ -106,11 +107,13 @@ const ResContainerParam* ResourceAccessor::getContainer(const ResAssetCallTable&
 // TODO: Figure out this struct
 struct {
     u32 _0 {0x8004ef};
-    sead::SafeString sContainerNames[6] {"Switch", "Random", "Random2", "Blend", "Sequence", "Asset"};
+    sead::SafeString sContainerNames[6] {"Switch", "Random",   "Random2",
+                                         "Blend",  "Sequence", "Asset"};
 } containerArray {};
 
 // NON_MATCHING: swapped registers
-const sead::SafeString& ResourceAccessor::getCallTableTypeName(const ResAssetCallTable& asset_ctb) const 
+const sead::SafeString&
+ResourceAccessor::getCallTableTypeName(const ResAssetCallTable& asset_ctb) const
 {
     auto container_type {getCallTableType(asset_ctb)};
     switch (container_type) {
@@ -131,7 +134,6 @@ const sead::SafeString& ResourceAccessor::getCallTableTypeName(const ResAssetCal
 
     default:
         return containerArray.sContainerNames[5];
-        
     }
 }
 
@@ -150,7 +152,9 @@ const char* ResourceAccessor::getCustomParamValueString(u32 idx,
         if (param_define_table->getAssetParamType(id) == ParamValueType::String) {
             if (checkAndErrorIsAsset_(asset_ctb, "getCustomParamValueString(%d)", idx)) {
                 auto* res_param = getResParamFromAssetParamPos(asset_ctb.paramStartPos, id);
-                return res_param != nullptr ? getResParamValueString_(*res_param) : param_define_table->getAssetParamDefaultValueString(id);
+                return res_param != nullptr ?
+                           getResParamValueString_(*res_param) :
+                           param_define_table->getAssetParamDefaultValueString(id);
             }
             return "";
         }
@@ -158,7 +162,8 @@ const char* ResourceAccessor::getCustomParamValueString(u32 idx,
         User* user {};
         if (mpUserResource != nullptr)
             user = mpUserResource->getUser();
-        system->addError(Error::Type::CustomParamAccessFailed, user, " idx=%d is not string type", idx);
+        system->addError(Error::Type::CustomParamAccessFailed, user, " idx=%d is not string type",
+                         idx);
     }
     else {
         System* system = mpSystem;
@@ -166,7 +171,8 @@ const char* ResourceAccessor::getCustomParamValueString(u32 idx,
         if (mpUserResource != nullptr)
             user = mpUserResource->getUser();
 
-        system->addError(Error::Type::CustomParamAccessFailed, user, "customParamIdx[%d] is not found", idx);
+        system->addError(Error::Type::CustomParamAccessFailed, user,
+                         "customParamIdx[%d] is not found", idx);
     }
 
     return "";
@@ -183,8 +189,8 @@ const ResParam* ResourceAccessor::getResParamFromAssetParamPos(u32 param_start_p
     return nullptr;
 }
 
-bool ResourceAccessor::checkAndErrorIsAsset_(const ResAssetCallTable& asset_ctb,
-                                             const char* fmt, ...) const
+bool ResourceAccessor::checkAndErrorIsAsset_(const ResAssetCallTable& asset_ctb, const char* fmt,
+                                             ...) const
 {
     if (asset_ctb.flag & 1) {
         va_list args;
@@ -197,7 +203,8 @@ bool ResourceAccessor::checkAndErrorIsAsset_(const ResAssetCallTable& asset_ctb,
         if (mpUserResource != nullptr)
             user = mpUserResource->getUser();
 
-        sys->addError(Error::Type::ResourceAccessFailed, user, "%s: [%s] is container", msg.getBuffer(), getKeyName(asset_ctb));
+        sys->addError(Error::Type::ResourceAccessFailed, user, "%s: [%s] is container",
+                      msg.getBuffer(), getKeyName(asset_ctb));
         return false;
     }
     return true;
@@ -206,8 +213,7 @@ bool ResourceAccessor::checkAndErrorIsAsset_(const ResAssetCallTable& asset_ctb,
 const char* ResourceAccessor::getResParamValueString_(const ResParam& param) const
 {
     UserResourceParam* user_param = mpUserResource->getParam();
-    u64 value_string_pos =
-        user_param->pCommonResourceParam->nameTablePos + (param.getValue());
+    u64 value_string_pos = user_param->pCommonResourceParam->nameTablePos + (param.getValue());
     return solveOffset<char>(value_string_pos);
 }
 
@@ -222,7 +228,8 @@ bool ResourceAccessor::getCustomParamValueBool(u32 idx, const ResAssetCallTable&
             bool is_asset {checkAndErrorIsAsset_(asset_ctb, "getCustomParamValueBool(%d)", idx)};
             if (is_asset) {
                 auto* res_param = getResParamFromAssetParamPos(asset_ctb.paramStartPos, id);
-                return res_param != nullptr ? getResParamValueInt_(*res_param) : param_define_table->getAssetParamDefaultValueInt(id);
+                return res_param != nullptr ? getResParamValueInt_(*res_param) :
+                                              param_define_table->getAssetParamDefaultValueInt(id);
             }
             return false;
         }
@@ -230,16 +237,18 @@ bool ResourceAccessor::getCustomParamValueBool(u32 idx, const ResAssetCallTable&
         User* user {};
         if (mpUserResource != nullptr)
             user = mpUserResource->getUser();
-        system->addError(Error::Type::CustomParamAccessFailed, user, " idx=%d is not int type", idx);
+        system->addError(Error::Type::CustomParamAccessFailed, user, " idx=%d is not int type",
+                         idx);
     }
     else {
         System* system = mpSystem;
         User* user {};
         if (mpUserResource != nullptr)
             user = mpUserResource->getUser();
-        system->addError(Error::Type::CustomParamAccessFailed, user, "customParamIdx[%d] is not found", idx);
+        system->addError(Error::Type::CustomParamAccessFailed, user,
+                         "customParamIdx[%d] is not found", idx);
     }
-    
+
     return false;
 }
 
@@ -260,7 +269,8 @@ s32 ResourceAccessor::getCustomParamValueInt(u32 idx, const ResAssetCallTable& a
             bool is_asset {checkAndErrorIsAsset_(asset_ctb, "getCustomParamValueInt(%d)", idx)};
             if (is_asset) {
                 auto* res_param = getResParamFromAssetParamPos(asset_ctb.paramStartPos, id);
-                return res_param != nullptr ? getResParamValueInt_(*res_param) : param_define_table->getAssetParamDefaultValueInt(id);
+                return res_param != nullptr ? getResParamValueInt_(*res_param) :
+                                              param_define_table->getAssetParamDefaultValueInt(id);
             }
             return false;
         }
@@ -268,20 +278,23 @@ s32 ResourceAccessor::getCustomParamValueInt(u32 idx, const ResAssetCallTable& a
         User* user {};
         if (mpUserResource != nullptr)
             user = mpUserResource->getUser();
-        system->addError(Error::Type::CustomParamAccessFailed, user, " idx=%d is not int type", idx);
+        system->addError(Error::Type::CustomParamAccessFailed, user, " idx=%d is not int type",
+                         idx);
     }
     else {
         System* system = mpSystem;
         User* user {};
         if (mpUserResource != nullptr)
             user = mpUserResource->getUser();
-        system->addError(Error::Type::CustomParamAccessFailed, user, "customParamIdx[%d] is not found", idx);
+        system->addError(Error::Type::CustomParamAccessFailed, user,
+                         "customParamIdx[%d] is not found", idx);
     }
-    
+
     return false;
 }
 
-f32 ResourceAccessor::getCustomParamValueFloat(u32 idx, const ResAssetCallTable& asset_ctb, const UserInstance* user_instance) const
+f32 ResourceAccessor::getCustomParamValueFloat(u32 idx, const ResAssetCallTable& asset_ctb,
+                                               const UserInstance* user_instance) const
 {
     auto* param_define_table {mpSystem->getParamDefineTable()};
     u32 id = idx + param_define_table->getNumCustomParam();
@@ -292,7 +305,9 @@ f32 ResourceAccessor::getCustomParamValueFloat(u32 idx, const ResAssetCallTable&
             bool is_asset {checkAndErrorIsAsset_(asset_ctb, "getCustomParamValueFloat(%d)", idx)};
             if (is_asset) {
                 auto* res_param = getResParamFromAssetParamPos(asset_ctb.paramStartPos, id);
-                return res_param != nullptr ? getResParamValueFloat_(*res_param, user_instance) : param_define_table->getAssetParamDefaultValueFloat(id);
+                return res_param != nullptr ?
+                           getResParamValueFloat_(*res_param, user_instance) :
+                           param_define_table->getAssetParamDefaultValueFloat(id);
             }
             return 0.0f;
         }
@@ -300,28 +315,32 @@ f32 ResourceAccessor::getCustomParamValueFloat(u32 idx, const ResAssetCallTable&
         User* user {};
         if (mpUserResource != nullptr)
             user = mpUserResource->getUser();
-        system->addError(Error::Type::CustomParamAccessFailed, user, " idx=%d is not float type", idx);
+        system->addError(Error::Type::CustomParamAccessFailed, user, " idx=%d is not float type",
+                         idx);
     }
     else {
         System* system = mpSystem;
         User* user {};
         if (mpUserResource != nullptr)
             user = mpUserResource->getUser();
-        system->addError(Error::Type::CustomParamAccessFailed, user, "customParamIdx[%d] is not found", idx);
+        system->addError(Error::Type::CustomParamAccessFailed, user,
+                         "customParamIdx[%d] is not found", idx);
     }
-    
+
     return 0.0f;
 }
 
 // NON-MATCHING: missing instructions
-f32 ResourceAccessor::getResParamValueFloat_(const ResParam& res_param, const UserInstance* user_instance) const
+f32 ResourceAccessor::getResParamValueFloat_(const ResParam& res_param,
+                                             const UserInstance* user_instance) const
 {
     switch (res_param.getRefType()) {
     case ValueReferenceType::Direct:
         return static_cast<f32>(getResParamValueInt_(res_param));
-    
+
     case ValueReferenceType::Curve: {
-        ResCurveCallTable* curve_ctb {mpUserResource->getParam()->pCommonResourceParam->curveCallTable};
+        ResCurveCallTable* curve_ctb {
+            mpUserResource->getParam()->pCommonResourceParam->curveCallTable};
         if (&curve_ctb[res_param.getValue()] != nullptr)
             return getCurveValue(curve_ctb[res_param.getValue()], user_instance);
         break;
@@ -412,7 +431,8 @@ f32 ResourceAccessor::getResParamValueFloat_(const ResParam& res_param, const Us
     return 0.0f;
 }
 
-const char* ResourceAccessor::getCustomParamValueString(const char* name, const ResAssetCallTable& asset_ctb) const
+const char* ResourceAccessor::getCustomParamValueString(const char* name,
+                                                        const ResAssetCallTable& asset_ctb) const
 {
     auto* param_define_table {mpSystem->getParamDefineTable()};
     s32 id = param_define_table->searchAssetParamIdxFromCustomParamName(name);
@@ -422,7 +442,8 @@ const char* ResourceAccessor::getCustomParamValueString(const char* name, const 
         User* user {};
         if (mpUserResource != nullptr)
             user = mpUserResource->getUser();
-        system->addError(Error::Type::CustomParamAccessFailed, user, "param[%s] is not found", name);
+        system->addError(Error::Type::CustomParamAccessFailed, user, "param[%s] is not found",
+                         name);
     }
     else {
         if (param_define_table->getAssetParamType(id) != ParamValueType::String) {
@@ -431,22 +452,25 @@ const char* ResourceAccessor::getCustomParamValueString(const char* name, const 
             if (mpUserResource != nullptr)
                 user = mpUserResource->getUser();
 
-            system->addError(Error::Type::CustomParamAccessFailed, user, " param[%s] is not string type", name);
+            system->addError(Error::Type::CustomParamAccessFailed, user,
+                             " param[%s] is not string type", name);
         }
         else {
             if (checkAndErrorIsAsset_(asset_ctb, "getCustomParamValueString(%s)", name)) {
                 auto* res_param = getResParamFromAssetParamPos(asset_ctb.paramStartPos, id);
-                return res_param != nullptr ? getResParamValueString_(*res_param) : param_define_table->getAssetParamDefaultValueString(id);
+                return res_param != nullptr ?
+                           getResParamValueString_(*res_param) :
+                           param_define_table->getAssetParamDefaultValueString(id);
             }
             return "";
         }
-
     }
 
     return nullptr;
 }
 
-bool ResourceAccessor::getCustomParamValueBool(const char* name, const ResAssetCallTable& asset_ctb) const
+bool ResourceAccessor::getCustomParamValueBool(const char* name,
+                                               const ResAssetCallTable& asset_ctb) const
 {
     auto* param_define_table {mpSystem->getParamDefineTable()};
     s32 id = param_define_table->searchAssetParamIdxFromCustomParamName(name);
@@ -457,7 +481,8 @@ bool ResourceAccessor::getCustomParamValueBool(const char* name, const ResAssetC
         if (mpUserResource != nullptr)
             user = mpUserResource->getUser();
 
-        system->addError(Error::Type::CustomParamAccessFailed, user, "param[%s] is not found", name);
+        system->addError(Error::Type::CustomParamAccessFailed, user, "param[%s] is not found",
+                         name);
     }
     else {
         if (param_define_table->getAssetParamType(id) != ParamValueType::Bool) {
@@ -466,22 +491,24 @@ bool ResourceAccessor::getCustomParamValueBool(const char* name, const ResAssetC
             if (mpUserResource != nullptr)
                 user = mpUserResource->getUser();
 
-            system->addError(Error::Type::CustomParamAccessFailed, user, " param[%s] is not int type", name);
+            system->addError(Error::Type::CustomParamAccessFailed, user,
+                             " param[%s] is not int type", name);
         }
         else {
             if (checkAndErrorIsAsset_(asset_ctb, "getCustomParamValueBool(%s)", name)) {
                 auto* res_param = getResParamFromAssetParamPos(asset_ctb.paramStartPos, id);
-                return res_param != nullptr ? getResParamValueInt_(*res_param) : param_define_table->getAssetParamDefaultValueInt(id);
+                return res_param != nullptr ? getResParamValueInt_(*res_param) :
+                                              param_define_table->getAssetParamDefaultValueInt(id);
             }
             return false;
         }
-
     }
 
     return false;
 }
 
-s32 ResourceAccessor::getCustomParamValueInt(const char* name, const ResAssetCallTable& asset_ctb) const
+s32 ResourceAccessor::getCustomParamValueInt(const char* name,
+                                             const ResAssetCallTable& asset_ctb) const
 {
     auto* param_define_table {mpSystem->getParamDefineTable()};
     s32 id = param_define_table->searchAssetParamIdxFromCustomParamName(name);
@@ -492,7 +519,8 @@ s32 ResourceAccessor::getCustomParamValueInt(const char* name, const ResAssetCal
         if (mpUserResource != nullptr)
             user = mpUserResource->getUser();
 
-        system->addError(Error::Type::CustomParamAccessFailed, user, "param[%s] is not found", name);
+        system->addError(Error::Type::CustomParamAccessFailed, user, "param[%s] is not found",
+                         name);
     }
     else {
         if (param_define_table->getAssetParamType(id) != ParamValueType::UInt32) {
@@ -501,22 +529,24 @@ s32 ResourceAccessor::getCustomParamValueInt(const char* name, const ResAssetCal
             if (mpUserResource != nullptr)
                 user = mpUserResource->getUser();
 
-            system->addError(Error::Type::CustomParamAccessFailed, user, " param[%s] is not int type", name);
+            system->addError(Error::Type::CustomParamAccessFailed, user,
+                             " param[%s] is not int type", name);
         }
         else {
             if (checkAndErrorIsAsset_(asset_ctb, "getCustomParamValueInt(%s)", name)) {
                 auto* res_param = getResParamFromAssetParamPos(asset_ctb.paramStartPos, id);
-                return res_param != nullptr ? getResParamValueInt_(*res_param) : param_define_table->getAssetParamDefaultValueInt(id);
+                return res_param != nullptr ? getResParamValueInt_(*res_param) :
+                                              param_define_table->getAssetParamDefaultValueInt(id);
             }
             return 0;
         }
-
     }
 
     return 0;
 }
 
-f32 ResourceAccessor::getCustomParamValueFloat(const char* name, const ResAssetCallTable& asset_ctb, const UserInstance* user_instance) const
+f32 ResourceAccessor::getCustomParamValueFloat(const char* name, const ResAssetCallTable& asset_ctb,
+                                               const UserInstance* user_instance) const
 {
     auto* param_define_table {mpSystem->getParamDefineTable()};
     s32 id = param_define_table->searchAssetParamIdxFromCustomParamName(name);
@@ -527,7 +557,8 @@ f32 ResourceAccessor::getCustomParamValueFloat(const char* name, const ResAssetC
         if (mpUserResource != nullptr)
             user = mpUserResource->getUser();
 
-        system->addError(Error::Type::CustomParamAccessFailed, user, "param[%s] is not found", name);
+        system->addError(Error::Type::CustomParamAccessFailed, user, "param[%s] is not found",
+                         name);
     }
     else {
         if (param_define_table->getAssetParamType(id) != ParamValueType::Float) {
@@ -536,16 +567,18 @@ f32 ResourceAccessor::getCustomParamValueFloat(const char* name, const ResAssetC
             if (mpUserResource != nullptr)
                 user = mpUserResource->getUser();
 
-            system->addError(Error::Type::CustomParamAccessFailed, user, " param[%s] is not float type", name);
+            system->addError(Error::Type::CustomParamAccessFailed, user,
+                             " param[%s] is not float type", name);
         }
         else {
             if (checkAndErrorIsAsset_(asset_ctb, "getCustomParamValueFloat(%s)", name)) {
                 auto* res_param = getResParamFromAssetParamPos(asset_ctb.paramStartPos, id);
-                return res_param != nullptr ? getResParamValueFloat_(*res_param, user_instance) : param_define_table->getAssetParamDefaultValueFloat(id);
+                return res_param != nullptr ?
+                           getResParamValueFloat_(*res_param, user_instance) :
+                           param_define_table->getAssetParamDefaultValueFloat(id);
             }
             return 0.0f;
         }
-
     }
 
     return 0.0f;
@@ -561,7 +594,8 @@ bool ResourceAccessor::isCustomParamString(u32 custom_param_idx) const
         User* user {};
         if (mpUserResource != nullptr)
             user = mpUserResource->getUser();
-        system->addError(Error::Type::CustomParamAccessFailed, user, "customParamIdx[%d] is not found", custom_param_idx);
+        system->addError(Error::Type::CustomParamAccessFailed, user,
+                         "customParamIdx[%d] is not found", custom_param_idx);
         return false;
     }
 
@@ -575,7 +609,7 @@ bool ResourceAccessor::isCustomParamString(const char* name) const
 
     if (id < 0)
         return false;
-    
+
     return param_define_table->getAssetParamType(id) == ParamValueType::String;
 }
 
@@ -586,12 +620,13 @@ bool ResourceAccessor::isCustomParamBool(u32 custom_param_idx) const
 
     if (id < param_define_table->getNumAssetParam())
         return param_define_table->getAssetParamType(id) == ParamValueType::Bool;
-    
+
     System* system = mpSystem;
     User* user {};
     if (mpUserResource != nullptr)
         user = mpUserResource->getUser();
-    system->addError(Error::Type::CustomParamAccessFailed, user, "customParamIdx[%d] is not found", custom_param_idx);
+    system->addError(Error::Type::CustomParamAccessFailed, user, "customParamIdx[%d] is not found",
+                     custom_param_idx);
     return false;
 }
 
@@ -602,7 +637,7 @@ bool ResourceAccessor::isCustomParamBool(const char* name) const
 
     if (id < 0)
         return false;
-    
+
     return param_define_table->getAssetParamType(id) == ParamValueType::Bool;
 }
 
@@ -616,7 +651,8 @@ bool ResourceAccessor::isCustomParamInt(u32 custom_param_idx) const
         User* user {};
         if (mpUserResource != nullptr)
             user = mpUserResource->getUser();
-        system->addError(Error::Type::CustomParamAccessFailed, user, "customParamIdx[%d] is not found", custom_param_idx);
+        system->addError(Error::Type::CustomParamAccessFailed, user,
+                         "customParamIdx[%d] is not found", custom_param_idx);
         return false;
     }
 
@@ -630,7 +666,7 @@ bool ResourceAccessor::isCustomParamInt(const char* name) const
 
     if (id < 0)
         return false;
-    
+
     return param_define_table->getAssetParamType(id) == ParamValueType::UInt32;
 }
 
@@ -644,7 +680,8 @@ bool ResourceAccessor::isCustomParamFloat(u32 custom_param_idx) const
         User* user {};
         if (mpUserResource != nullptr)
             user = mpUserResource->getUser();
-        system->addError(Error::Type::CustomParamAccessFailed, user, "customParamIdx[%d] is not found", custom_param_idx);
+        system->addError(Error::Type::CustomParamAccessFailed, user,
+                         "customParamIdx[%d] is not found", custom_param_idx);
         return false;
     }
 
@@ -658,28 +695,31 @@ bool ResourceAccessor::isCustomParamFloat(const char* name) const
 
     if (id < 0)
         return false;
-    
+
     return param_define_table->getAssetParamType(id) == ParamValueType::Float;
 }
 
-bool ResourceAccessor::isCustomParamValueUsingCurve(u32 idx, const ResAssetCallTable& asset_ctb) const
+bool ResourceAccessor::isCustomParamValueUsingCurve(u32 idx,
+                                                    const ResAssetCallTable& asset_ctb) const
 {
     auto* param_define_table {mpSystem->getParamDefineTable()};
     u32 id {param_define_table->getNumCustomParam() + idx};
 
     if (id < param_define_table->getNumAssetParam())
         return isParamTypeEqual(ValueReferenceType::Curve, asset_ctb, id);
-    
+
     System* system = mpSystem;
     User* user {};
     if (mpUserResource != nullptr)
         user = mpUserResource->getUser();
-    system->addError(Error::Type::CustomParamAccessFailed, user, "customParamIdx[%d] is not found", idx);
+    system->addError(Error::Type::CustomParamAccessFailed, user, "customParamIdx[%d] is not found",
+                     idx);
 
     return false;
 }
 
-bool ResourceAccessor::isParamTypeEqual(ValueReferenceType ref_type, const ResAssetCallTable& asset_ctb, u32 idx) const
+bool ResourceAccessor::isParamTypeEqual(ValueReferenceType ref_type,
+                                        const ResAssetCallTable& asset_ctb, u32 idx) const
 {
     return ref_type == getParamType(asset_ctb, idx);
 }
@@ -697,8 +737,15 @@ const char* ResourceAccessor::getUserCustomParamValueString(s32 idx) const
     return value_str;
 }
 
-bool ResourceAccessor::isOutOfRangeUserCustom_(u32 /*unused*/) const { return false; }
-bool ResourceAccessor::isMismatchTypeUserCustom_(u32 /*unused*/, ParamValueType /*unused*/, const char* /*unused*/) const { return false; }
+bool ResourceAccessor::isOutOfRangeUserCustom_(u32 /*unused*/) const
+{
+    return false;
+}
+bool ResourceAccessor::isMismatchTypeUserCustom_(u32 /*unused*/, ParamValueType /*unused*/,
+                                                 const char* /*unused*/) const
+{
+    return false;
+}
 
 bool ResourceAccessor::getUserCustomParamValueBool(s32 idx) const
 {
@@ -710,8 +757,11 @@ s32 ResourceAccessor::getUserCustomParamValueInt(s32 idx) const
     auto* param_define_table {mpSystem->getParamDefineTable()};
     u32 num_custom_user_param {param_define_table->getNumCustomUserParam()};
 
-    s32 param_value {mpUserResource->getParam()->userBinParam.userParamArray[num_custom_user_param + idx].getValue()};
-    s32 direct_value {mpUserResource->getParam()->pCommonResourceParam->directValueTable[param_value]};
+    s32 param_value {mpUserResource->getParam()
+                         ->userBinParam.userParamArray[num_custom_user_param + idx]
+                         .getValue()};
+    s32 direct_value {
+        mpUserResource->getParam()->pCommonResourceParam->directValueTable[param_value]};
 
     return direct_value;
 }
@@ -721,7 +771,9 @@ f32 ResourceAccessor::getUserCustomParamValueFloat(s32 idx, const UserInstance* 
     auto* param_define_table {mpSystem->getParamDefineTable()};
     u32 num_custom_user_param {param_define_table->getNumCustomUserParam()};
 
-    return getResParamValueFloat_(mpUserResource->getParam()->userBinParam.userParamArray[num_custom_user_param + idx], user_instance);
+    return getResParamValueFloat_(
+        mpUserResource->getParam()->userBinParam.userParamArray[num_custom_user_param + idx],
+        user_instance);
 }
 
 const char* ResourceAccessor::getUserCustomParamValueString(const char* name) const
@@ -737,8 +789,15 @@ const char* ResourceAccessor::getUserCustomParamValueString(const char* name) co
     return value_str;
 }
 
-bool ResourceAccessor::isOutOfRangeUserCustom_(const char* /*unused*/) const { return false; }
-bool ResourceAccessor::isMismatchTypeUserCustom_(const char* /*unused*/, ParamValueType /*unused*/, const char* /*unused*/) const { return false; }
+bool ResourceAccessor::isOutOfRangeUserCustom_(const char* /*unused*/) const
+{
+    return false;
+}
+bool ResourceAccessor::isMismatchTypeUserCustom_(const char* /*unused*/, ParamValueType /*unused*/,
+                                                 const char* /*unused*/) const
+{
+    return false;
+}
 
 bool ResourceAccessor::getUserCustomParamValueBool(const char* name) const
 {
@@ -751,17 +810,20 @@ s32 ResourceAccessor::getUserCustomParamValueInt(const char* name) const
     s32 idx {param_define_table->searchUserParamIdxFromCustomParamName(name)};
 
     s32 param_value {mpUserResource->getParam()->userBinParam.userParamArray[idx].getValue()};
-    s32 direct_value {mpUserResource->getParam()->pCommonResourceParam->directValueTable[param_value]};
+    s32 direct_value {
+        mpUserResource->getParam()->pCommonResourceParam->directValueTable[param_value]};
 
     return direct_value;
 }
 
-f32 ResourceAccessor::getUserCustomParamValueFloat(const char* name, const UserInstance* user_instance) const
+f32 ResourceAccessor::getUserCustomParamValueFloat(const char* name,
+                                                   const UserInstance* user_instance) const
 {
     auto* param_define_table {mpSystem->getParamDefineTable()};
     s32 idx {param_define_table->searchUserParamIdxFromCustomParamName(name)};
 
-    return getResParamValueFloat_(mpUserResource->getParam()->userBinParam.userParamArray[idx], user_instance);
+    return getResParamValueFloat_(mpUserResource->getParam()->userBinParam.userParamArray[idx],
+                                  user_instance);
 }
 
 bool ResourceAccessor::isLoopAsset(const ResAssetCallTable& asset_ctb) const
@@ -771,7 +833,7 @@ bool ResourceAccessor::isLoopAsset(const ResAssetCallTable& asset_ctb) const
         s64 ctb_idx {&asset_ctb - user_resource_param->userBinParam.pResAssetCallTable};
         return user_resource_param->callTableParamBuffer[ctb_idx].bitFlag.isOnBit(0);
     }
-    
+
     return false;
 }
 
@@ -782,7 +844,7 @@ bool ResourceAccessor::isNeedObserve(const ResAssetCallTable& asset_ctb) const
         s64 ctb_idx {&asset_ctb - user_resource_param->userBinParam.pResAssetCallTable};
         return user_resource_param->callTableParamBuffer[ctb_idx].bitFlag.isOnBit(1);
     }
-    
+
     return false;
 }
 
@@ -794,8 +856,9 @@ ValueReferenceType ResourceAccessor::getParamType(const ResAssetCallTable& asset
             ParamValueType value_type {mpSystem->getParamDefineTable()->getAssetParamType(idx)};
             if (value_type == ParamValueType::String)
                 return ValueReferenceType::String;
-            
-            return value_type == ParamValueType::Arrange ? ValueReferenceType::ArrangeGroup : ValueReferenceType::Direct;
+
+            return value_type == ParamValueType::Arrange ? ValueReferenceType::ArrangeGroup :
+                                                           ValueReferenceType::Direct;
         }
 
         return res_param->getRefType();
@@ -885,12 +948,15 @@ f32 ResourceAccessor::getCurveValue(const ResCurveCallTable& curve_call_table,
 }
 
 // NON-MATCHING: swapped registers
-const ResCurveCallTable* ResourceAccessor::getCurveCallTable(const ResAssetCallTable& asset_ctb, u32 idx) const
+const ResCurveCallTable* ResourceAccessor::getCurveCallTable(const ResAssetCallTable& asset_ctb,
+                                                             u32 idx) const
 {
-    if (checkAndErrorIsAsset_(asset_ctb, "") && isParamTypeEqual(ValueReferenceType::Curve, asset_ctb, idx)) {
+    if (checkAndErrorIsAsset_(asset_ctb, "") &&
+        isParamTypeEqual(ValueReferenceType::Curve, asset_ctb, idx)) {
         if (mpUserResource != nullptr) {
             const ResParam* param {solveOffset<const ResParam>(asset_ctb.paramStartPos)};
-            ResCurveCallTable* curve_ctb {mpUserResource->getParam()->pCommonResourceParam->curveCallTable};
+            ResCurveCallTable* curve_ctb {
+                mpUserResource->getParam()->pCommonResourceParam->curveCallTable};
             if (curve_ctb != nullptr)
                 return &curve_ctb[param[idx].getValue()];
         }
@@ -908,13 +974,14 @@ f32 ResourceAccessor::getRandomValue(const ResRandomCallTable& random_ctb, f32 e
     random_f32 = sead::MathCalcCommon<f32>::abs(random_f32 - 1.0f);
 
     f32 power_range {sead::MathCalcCommon<f32>::pow(random_f32, exp) * range};
-    f32 result = {random_ctb.minValue + range + (random_value >= 0.0f ? power_range : -power_range)};
+    f32 result = {random_ctb.minValue + range +
+                  (random_value >= 0.0f ? power_range : -power_range)};
     return result;
 }
 
 f32 ResourceAccessor::getRandomValue(const ResRandomCallTable& random_ctb) const
 {
-   return mpSystem->getRandom()->getF32Range(random_ctb.minValue, random_ctb.maxValue);
+    return mpSystem->getRandom()->getF32Range(random_ctb.minValue, random_ctb.maxValue);
 }
 
 f32 ResourceAccessor::getRandomValueWeightMin(const ResRandomCallTable& random_ctb, f32 exp) const
@@ -938,30 +1005,33 @@ f32 ResourceAccessor::getRandomValueWeightMax(const ResRandomCallTable& random_c
 
 s32 ResourceAccessor::getContainerChildNum(const ResAssetCallTable& asset_ctb) const
 {
-    if (!asset_ctb.flag.isOnBit(0)) 
+    if (!asset_ctb.flag.isOnBit(0))
         return 0;
-    
+
     auto* container_param {solveOffset<ResContainerParam>(asset_ctb.paramStartPos)};
     if (container_param != nullptr)
         return getContainerChildNum(*container_param);
 
-    mpSystem->addError(Error::Type::ResourceAccessFailed, mpUserResource->getUser(), "getContainer error");
+    mpSystem->addError(Error::Type::ResourceAccessFailed, mpUserResource->getUser(),
+                       "getContainer error");
     return 0;
 }
 
 s32 ResourceAccessor::getContainerChildNum(const ResContainerParam& container_param) const
 {
-   
-    if (container_param.childrenStartIndex >= 0 && container_param.childrenEndIndex >= 0 && 
+    if (container_param.childrenStartIndex >= 0 && container_param.childrenEndIndex >= 0 &&
         container_param.childrenEndIndex >= container_param.childrenStartIndex)
-            return (1 - container_param.childrenStartIndex) + container_param.childrenEndIndex;
+        return (1 - container_param.childrenStartIndex) + container_param.childrenEndIndex;
 
-    setError_("invalid children num (start=%d, end=%d)", container_param.childrenStartIndex, container_param.childrenEndIndex);
+    setError_("invalid children num (start=%d, end=%d)", container_param.childrenStartIndex,
+              container_param.childrenEndIndex);
 
     return 0;
 }
 
-const ResAssetCallTable* ResourceAccessor::getContainerChildCallTable(const ResContainerParam& container_param, u32 idx) const
+const ResAssetCallTable*
+ResourceAccessor::getContainerChildCallTable(const ResContainerParam& container_param,
+                                             u32 idx) const
 {
     return getCallTable(container_param.childrenStartIndex + idx);
 }
@@ -978,7 +1048,9 @@ bool ResourceAccessor::isParamOverwritten(u32 param_pos, u32 trigger_idx) const
     return false;
 }
 
-bool ResourceAccessor::isOverwriteParamTypeEqual(ValueReferenceType type, const ResTriggerOverwriteParam& overwrite_param, u32 trigger_param_idx) const
+bool ResourceAccessor::isOverwriteParamTypeEqual(ValueReferenceType type,
+                                                 const ResTriggerOverwriteParam& overwrite_param,
+                                                 u32 trigger_param_idx) const
 {
     u32 overwrite_param_pos = reinterpret_cast<u64>(&overwrite_param);
     const ResParam* res_param {};
@@ -995,11 +1067,12 @@ bool ResourceAccessor::isOverwriteParamTypeEqual(ValueReferenceType type, const 
 
     if (res_param != nullptr)
         return res_param->getRefType() == type;
-    
+
     return false;
 }
 
-const ResParam* ResourceAccessor::getResParamFromOverwriteParamPos_(u32 param_start_pos, u32 trigger_param_idx) const
+const ResParam* ResourceAccessor::getResParamFromOverwriteParamPos_(u32 param_start_pos,
+                                                                    u32 trigger_param_idx) const
 {
     s32 overwrite_id {getTriggerOverwriteParamId_(trigger_param_idx)};
 
@@ -1014,25 +1087,29 @@ const ResParam* ResourceAccessor::getResParamFromOverwriteParamPos_(u32 param_st
     return nullptr;
 }
 
-const ResRandomCallTable* ResourceAccessor::getResRandomCallTable_(const ResParam& res_param) const 
+const ResRandomCallTable* ResourceAccessor::getResRandomCallTable_(const ResParam& res_param) const
 {
-    ResRandomCallTable* random_ctb {mpUserResource->getParam()->pCommonResourceParam->randomCallTable};
+    ResRandomCallTable* random_ctb {
+        mpUserResource->getParam()->pCommonResourceParam->randomCallTable};
     if (random_ctb != nullptr)
         return &random_ctb[res_param.getValue()];
 
     return nullptr;
 }
 
-f32 ResourceAccessor::getResOverwriteParamValueFloat_(u32 param_start_pos, u32 trigger_param_idx, const UserInstance* user_instance) const
+f32 ResourceAccessor::getResOverwriteParamValueFloat_(u32 param_start_pos, u32 trigger_param_idx,
+                                                      const UserInstance* user_instance) const
 {
-    const ResParam* res_param {getResParamFromOverwriteParamPos_(param_start_pos, trigger_param_idx)};
+    const ResParam* res_param {
+        getResParamFromOverwriteParamPos_(param_start_pos, trigger_param_idx)};
     if (res_param != nullptr)
         return getResParamValueFloat_(*res_param, user_instance);
 
     return 0.0f;
 }
 
-const char* ResourceAccessor::getResOverwriteParamValueString_(u32 param_start_pos, u32 trigger_param_idx) const
+const char* ResourceAccessor::getResOverwriteParamValueString_(u32 param_start_pos,
+                                                               u32 trigger_param_idx) const
 {
     const ResParam* res_param {};
 
@@ -1050,5 +1127,124 @@ const char* ResourceAccessor::getResOverwriteParamValueString_(u32 param_start_p
         return getResParamValueString_(*res_param);
 
     return "";
+}
+
+ResRandomCallTable* ResourceAccessor2::getResRandomCallTable_(const ResParam& res_param) const
+{
+    ResRandomCallTable* random_call_table {
+        mpUserResource->getParam()->pCommonResourceParam->randomCallTable};
+    return &random_call_table[res_param.getValue()];
+}
+
+f32 ResourceAccessor2::getRandomValue_(const ResRandomCallTable& random_ctb) const
+{
+    return mpUserResource->getSystem()->getRandom()->getF32Range(random_ctb.minValue,
+                                                                 random_ctb.maxValue);
+}
+
+f32 ResourceAccessor2::getRandomValue_(const ResRandomCallTable& random_ctb, f32 exp) const
+{
+    sead::Random* random {mpUserResource->getSystem()->getRandom()};
+    f32 range {sead::MathCalcCommon<f32>::abs(random_ctb.maxValue - random_ctb.minValue) / 2};
+    f32 random_f32 {random->getF32() * 2};
+    f32 random_value {random_f32 - 1.0f};
+    random_f32 = sead::MathCalcCommon<f32>::abs(random_f32 - 1.0f);
+    f32 power_range {sead::MathCalcCommon<f32>::pow(random_f32, exp) * range};
+    f32 result {random_ctb.minValue + range + (random_value >= 0.0f ? power_range : -power_range)};
+    return result;
+}
+
+f32 ResourceAccessor2::getRandomValueWeightMin_(const ResRandomCallTable& random_ctb, f32 exp) const
+{
+    sead::Random* random {mpUserResource->getSystem()->getRandom()};
+    f32 range {sead::MathCalcCommon<f32>::abs(random_ctb.maxValue - random_ctb.minValue)};
+    f32 random_f32 {random->getF32() + 0.0f};
+    f32 random_value {sead::MathCalcCommon<f32>::pow(random_f32, exp) * range};
+    return random_ctb.minValue + random_value;
+}
+
+f32 ResourceAccessor2::getRandomValueWeightMax_(const ResRandomCallTable& random_ctb, f32 exp) const
+{
+    sead::Random* random {mpUserResource->getSystem()->getRandom()};
+    f32 range {sead::MathCalcCommon<f32>::abs(random_ctb.maxValue - random_ctb.minValue)};
+    f32 random_f32 {random->getF32() + 0.0f};
+    f32 random_value {(1 - sead::MathCalcCommon<f32>::pow(random_f32, exp)) * range};
+    return random_ctb.minValue + random_value;
+}
+
+// NON_MATCHING: the F32/integer property-value choice is emitted as a conditional select instead
+// of a branch, and the surrounding loads are scheduled differently; the logic is identical.
+f32 ResourceAccessor2::getCurveValue_(const ResParam& res_param) const
+{
+    f32 value {INFINITY};
+
+    UserResourceParam* user_param {mpUserResource->getParam()};
+    const ResCurveCallTable* curve_call_table {
+        &user_param->pCommonResourceParam->curveCallTable[res_param.getValue()]};
+    if (curve_call_table->propIdx < 0)
+        return value;
+
+    const PropertyDefinition* prop_define {};
+    PropertyValueType prop_value {};
+    s32 prop_idx {};
+
+    if (curve_call_table->isPropGlobal == 1) {
+        prop_idx = curve_call_table->localPropertyNameIdx;
+        if (prop_idx < 0)
+            return value;
+
+        System* system {mpUserInstance->getUser()->getSystem()};
+        prop_define = system->getPropertyDefinition(prop_idx);
+        if (prop_define == nullptr)
+            return value;
+        prop_value = system->getPropertyValue(prop_idx);
+    }
+    else {
+        prop_idx = user_param->localPropertyIdxBuffer[curve_call_table->localPropertyNameIdx];
+        if (prop_idx < 0)
+            return value;
+
+        prop_define = mpUserInstance->getUser()->getPropertyDefinition(prop_idx);
+        if (prop_define == nullptr)
+            return value;
+        prop_value = mpUserInstance->getPropertyValue(prop_idx);
+    }
+
+    f32 curve_point_x {};
+    if (prop_define->getType() == PropertyType::F32)
+        curve_point_x = prop_value.valueFloat;
+    else
+        curve_point_x = static_cast<f32>(prop_value.valueInt);
+
+    const sead::Vector2f* curve_point_table {
+        mpUserResource->getParam()->pCommonResourceParam->curvePointTable};
+    const sead::Vector2f* point {curve_point_table + curve_call_table->curvePointStartPos};
+    if (curve_point_table == nullptr || point == nullptr)
+        return value;
+
+    s32 num_point {curve_call_table->numPoint};
+    if (num_point > 0 && curve_call_table->curveType == 0) {
+        for (s32 i {0}; i < num_point; ++i) {
+            if (curve_point_x == point[i].x) {
+                value = point[i].y;
+                break;
+            }
+
+            if (curve_point_x < point[i].x) {
+                if (i == 0)
+                    value = point[i].y;
+                else
+                    value = point[i - 1].y +
+                            (curve_point_x - point[i - 1].x) *
+                                ((point[i].y - point[i - 1].y) / (point[i].x - point[i - 1].x));
+                break;
+            }
+        }
+    }
+
+    if (value == INFINITY)
+        value = point[num_point - 1].y;
+
+    return value;
 }
 }  // namespace xlink2
