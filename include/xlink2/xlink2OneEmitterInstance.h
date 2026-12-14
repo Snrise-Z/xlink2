@@ -21,6 +21,7 @@ public:
     void release();
 
 private:
+    friend class OneEmitterMgr;
     s32 mEmitterSetId {-1};       // 0x00
     s32 mEmitterId {-1};          // 0x04
     u8 mFlag {0xff};              // 0x08

@@ -29,7 +29,7 @@ public:
 
     virtual sead::Matrix34f* getAutoInputMtxSource() const = 0;
 
-    void getBoneWorldMtx(const char*, sead::Matrix34f*) const;
+    bool getBoneWorldMtx(const char*, sead::Matrix34f*) const;
     virtual sead::Matrix34f getMtxCorrectingDrawBone() const;
 };
 }  // namespace xlink2

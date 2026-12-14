@@ -1,5 +1,7 @@
 #include "xlink2/xlink2IUser.h"
 
+#include <cstring>
+
 namespace xlink2 {
 const char* IUser::getActionSlotName([[maybe_unused]] s32 action_slot_idx) const
 {
@@ -24,6 +26,19 @@ char* IUser::getDebugUserName() const
 const char* IUser::getUserInformation() const
 {
     return nullptr;
+}
+
+// NON_MATCHING: the transposed copy is emitted as scalar loads/stores instead of the original's
+// vectorised transpose sequence; the copied values are identical.
+bool IUser::getBoneWorldMtx(const char* name, sead::Matrix34f* mtx) const
+{
+    if (mtx == nullptr || getBoneWorldMtxPtr(name) == nullptr)
+        return false;
+
+    sead::Matrix44f tmp;
+    tmp.setTranspose(*reinterpret_cast<const sead::Matrix44f*>(getBoneWorldMtxPtr(name)));
+    memcpy(mtx, tmp.m, sizeof(sead::Matrix34f));
+    return true;
 }
 
 void IUser::getReservedAssetName([[maybe_unused]] ToolConnectionContext* ctx) const {}

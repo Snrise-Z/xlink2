@@ -3,14 +3,15 @@
 #include <gfx/seadTextWriter.h>
 
 #include "xlink2/xlink2OneEmitterInstance.h"
+#include "xlink2/xlink2OneEmitterInstanceHandle.h"
 
 namespace xlink2 {
 class OneEmitterInstanceHandle;
 
 class OneEmitterMgr {
 public:
-    void* createOneEmitterInstance(const char*, u8);
-    void* searchOneEmitterInstanceHandle(const char*);
+    OneEmitterInstanceHandle createOneEmitterInstance(const char*, u8);
+    OneEmitterInstanceHandle searchOneEmitterInstanceHandle(const char*);
 
     s32 createOneEmitterInstanceImpl(const char*, u8);
 
@@ -23,7 +24,7 @@ public:
 
 private:
     OneEmitterInstance mInstances[64];  // 0x0000
-    u32 mCounter {};                    // 0x51c00
+    s32 mCounter {};                    // 0x51c00
     u8 _0x51c04[0xc];                   // 0x51c04
 };
 static_assert(sizeof(OneEmitterMgr) == 0x51c10, "xlink2::OneEmitterMgr size mismatch");
