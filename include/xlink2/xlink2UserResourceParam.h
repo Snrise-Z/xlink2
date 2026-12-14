@@ -8,7 +8,7 @@
 
 namespace xlink2 {
 struct CallTableParam {
-    s16 assetId;
+    s16 assetId {-1};
     sead::BitFlag8 bitFlag;
     s8 _3;
 };
