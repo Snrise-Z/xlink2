@@ -3,6 +3,9 @@
 #include "xlink2/xlink2EventELink.h"
 #include "xlink2/xlink2Handle.h"
 #include "xlink2/xlink2UserResourceELink.h"
+#include "xlink2/xlink2Util.h"
+
+#include <ptcl/seadEmitterSet.h>
 
 namespace xlink2 {
 SEAD_SINGLETON_DISPOSER_IMPL(SystemELink)
@@ -116,6 +119,67 @@ void SystemELink::drawInformationEvent_([[maybe_unused]] sead::TextWriter* text_
 {
 #ifdef SEAD_DEBUG
 #endif
+}
+
+// NON_MATCHING: register allocation and instruction scheduling of the string temporaries differ,
+// and the emitter position vector is read with one wide load in the original instead of two scalar
+// loads; the control flow and the produced strings are identical.
+void SystemELink::makeDebugAssetInformationString(s32 index, sead::BufferedSafeString* output,
+                                                  sead::BufferedSafeString& message,
+                                                  const sead::SafeString& filter_name, Event* event,
+                                                  AssetExecutorELink* executor, bool is_fade) const
+{
+    const char* fade_mark {is_fade ? "(f)" : ""};
+    sead::FixedSafeString<256> debug_info;
+    sead::FixedSafeString<256> eset_info;
+
+    sead::ptcl::EmitterSet* emitter_set {
+        static_cast<sead::ptcl::EmitterSet*>(executor->getHandle().getResource())};
+
+    if (emitter_set == nullptr ||
+        executor->getHandle().getCreateId() != emitter_set->mEmitterSetId) {
+        eset_info.appendWithFormat("(none)");
+    }
+    else {
+        if (mEventCallback != nullptr)
+            mEventCallback->drawEsetDebugInformation(&debug_info, emitter_set);
+
+        sead::FormatFixedSafeString<128> emitter_info(
+            " E:%-2d C:%-2d G:%-3d S:%-3d ", emitter_set->mEmitterCount,
+            emitter_set->mParticleCount0, emitter_set->mParticleCount1,
+            emitter_set->mParticleCount2);
+
+        const ResAssetCallTable* event_asset {event->getAssetCallTable()};
+        const ResAssetCallTable* executor_asset {executor->getAssetCallTable()};
+        if (event_asset == executor_asset) {
+            eset_info.appendWithFormat("%-23s %s%s", emitter_info.cstr(), fade_mark,
+                                       solveOffset<char>(event_asset->keyNamePos));
+        }
+        else {
+            eset_info.appendWithFormat("%-23s %s%s -> %s", emitter_info.cstr(), fade_mark,
+                                       solveOffset<char>(event_asset->keyNamePos),
+                                       solveOffset<char>(executor_asset->keyNamePos));
+        }
+
+        sead::Vector3f position {emitter_set->mPosition};
+        sead::FormatFixedSafeString<128> position_info(" (%1.1f,%1.1f,%1.1f)", position.x,
+                                                       position.y, position.z);
+        eset_info.appendWithFormat(position_info.cstr());
+    }
+
+    if (filter_name.isEmpty() || message.findIndex(filter_name) != -1 ||
+        eset_info.findIndex(filter_name) != -1) {
+        if (index == 0) {
+            output->format("%s %s %s\n", message.cstr(), eset_info.cstr(), debug_info.cstr());
+        }
+        else {
+            sead::FixedSafeString<256> indent;
+            s32 length {message.calcLength()};
+            for (s32 i = 0; i < length; ++i)
+                indent.appendWithFormat(" ");
+            output->format("%s %s %s\n", indent.cstr(), eset_info.cstr(), debug_info.cstr());
+        }
+    }
 }
 
 u32 SystemELink::getUserParamNum() const

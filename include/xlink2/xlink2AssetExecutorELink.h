@@ -72,6 +72,8 @@ public:
     UserInstanceELink* getUserInstanceELink() { return static_cast<UserInstanceELink*>(mpUserInstance); }
     EventELink* getEventELink() { return static_cast<EventELink*>(mpEvent); }
 
+    HandleELink& getHandle() { return mHandle; }
+
 private:
     sead::BitFlag8 mBitFlag;
     u32 mDelay{};

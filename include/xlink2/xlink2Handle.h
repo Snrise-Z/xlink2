@@ -32,6 +32,8 @@ public:
     Event* getEvent() { return static_cast<Event*>(mpResource); }
     s32 getCreateId() { return mCreateId; }
 
+    void* getResource() const { return mpResource; }
+
     void reset()
     {
         mpResource = nullptr;
