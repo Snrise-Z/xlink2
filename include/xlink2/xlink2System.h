@@ -179,6 +179,8 @@ public:
 
     bool isCallEnabled() const { return mIsCallEnabled; }
 
+    f32 getTimeScale() const { return mTimeScale; }
+
     ResourceBuffer* getResourceBuffer() { return mResourceBuffer; }
 
     sead::Random* getRandom() { return &mRandom; }
@@ -241,7 +243,8 @@ protected:
     s32 mIsSLink {-1};  // 0x70 (1 for SystemSLink, 0 for SystemELink)
     bool mIsCallEnabled {true};
     sead::Heap* mUserCreateHeap {};
-    f32 _0x80 {1.0f};
+    f32 _0x80 {};           // 0x80
+    f32 mTimeScale {1.0f};  // 0x84
     sead::PtrArray<User> mGlobalPropertyTriggerUserList;
     sead::Random mRandom;
     sead::Heap* mContainerHeap;

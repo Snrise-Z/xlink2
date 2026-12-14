@@ -44,6 +44,7 @@ PUBLIC
     ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}ParamDefineTable.h
     ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}PropertyDefinition.h
     ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}PropertyTriggerCtrl.h
+    ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}PtclEmitterSetLayout.h
     ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}PtclResourceAccessorELink.h
     ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}PtclResourceLayout.h
     ${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}PtclSystemLayout.h
