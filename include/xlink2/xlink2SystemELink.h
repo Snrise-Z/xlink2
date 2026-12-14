@@ -74,11 +74,27 @@ public:
     sead::ptcl::PtclSystem* getPtclSystem() const { return mPtclSystem; }
 
 private:
+    // Snapshot of the particle system state that the debug drawing code renders.
+    struct PtclSystemState {
+        u32 mEmitterSetCount;  // 0x00
+        u32 mEmitterCount;     // 0x04
+        u32 mParticleCount0;   // 0x08
+        u32 mParticleCount1;   // 0x0c
+        u32 mParticleCount2;   // 0x10
+        u32 mParticleCount3;   // 0x14
+        u32 mParticleCount4;   // 0x18
+        u32 mDebugState[10];   // 0x1c
+        u32 mHeapSize;         // 0x44
+        u32 mHeapFreeSize;     // 0x48
+    };
+    static_assert(sizeof(PtclSystemState) == 0x4c,
+                  "xlink2::SystemELink::PtclSystemState size mismatch");
+
     sead::ptcl::PtclSystem* mPtclSystem {};  // 0x7f8
     EventELink* mpEventPool {};              // 0x800
     IEventCallbackELink* mEventCallback {};  // 0x808
     GroupTable* mGroupTable {};              // 0x810
-    u32 _0x818[19];                          // 0x818 (cached sead::ptcl::PtclSystem state)
+    PtclSystemState mPtclSystemState;        // 0x818
     OneEmitterMgr mOneEmitterMgr;            // 0x870
     bool _0x52480 {true};                    // 0x52480
     bool mIsAllocatedLock {false};           // 0x52481

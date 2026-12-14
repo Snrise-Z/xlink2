@@ -1,11 +1,15 @@
 #include "xlink2/xlink2SystemELink.h"
 #include "xlink2/xlink2AssetExecutorELink.h"
+#include "xlink2/xlink2ContainerCreator.h"
 #include "xlink2/xlink2EventELink.h"
 #include "xlink2/xlink2Handle.h"
+#include "xlink2/xlink2LockProxy.h"
 #include "xlink2/xlink2UserResourceELink.h"
 #include "xlink2/xlink2Util.h"
 
+#include <heap/seadUnitHeap.h>
 #include <ptcl/seadEmitterSet.h>
+#include <ptcl/seadPtclSystem.h>
 
 namespace xlink2 {
 SEAD_SINGLETON_DISPOSER_IMPL(SystemELink)
@@ -21,6 +25,68 @@ SystemELink::~SystemELink()
         delete sLockProxy;
         sLockProxy = nullptr;
     }
+}
+
+void SystemELink::setPtclSystemState()
+{
+    sead::ptcl::PtclSystemStatistics& statistics {mPtclSystem->getStatistics()};
+
+    mPtclSystemState.mEmitterSetCount = statistics.mEmitterSetCount;
+    mPtclSystemState.mEmitterCount = statistics.mEmitterCount;
+    mPtclSystemState.mParticleCount0 = statistics.mParticleCount0;
+    mPtclSystemState.mParticleCount1 = statistics.mParticleCount1;
+    mPtclSystemState.mParticleCount2 = statistics.mParticleCount2;
+    mPtclSystemState.mParticleCount3 = statistics.mParticleCount3;
+    mPtclSystemState.mParticleCount4 = statistics.mParticleCount4;
+
+    for (s32 i = 0; i < 10; ++i)
+        mPtclSystemState.mDebugState[i] = mPtclSystem->mDebugState[i];
+
+    // sead::ptcl::Heap wraps the sead::Heap that the particle system uses for its data.
+    mPtclSystemState.mHeapSize =
+        reinterpret_cast<sead::Heap*>(mPtclSystem->mHeaps[2].mHeap)->getSize();
+    mPtclSystemState.mHeapFreeSize =
+        reinterpret_cast<sead::Heap*>(mPtclSystem->mHeaps[2].mHeap)->getFreeSize();
+}
+
+// NON_MATCHING: the compiler hoists the independent loads of the container heap size constant
+// and the string vtable above the store of the event pool pointer; the emitted code is otherwise
+// identical.
+void SystemELink::initialize(sead::ptcl::PtclSystem* ptcl_system, sead::Heap* heap,
+                             sead::Heap* primary_heap, u32 max_num_event_pool, ILockProxy* lock)
+{
+    heap->getFreeSize();
+    if (primary_heap != nullptr)
+        primary_heap->getFreeSize();
+
+    mIsSLink = 0;
+    initSystem_(heap, primary_heap, max_num_event_pool);
+
+    mPtclSystem = ptcl_system;
+    setPtclSystemState();
+
+    if (lock == nullptr) {
+        sLockProxy = new (heap) LockProxy<sead::SpinLock>();
+        mIsAllocatedLock = true;
+    }
+    else {
+        sLockProxy = lock;
+    }
+
+    mpEventPool = new (heap) EventELink[max_num_event_pool];
+
+    mContainerHeap = sead::UnitHeap::create(
+        max_num_event_pool * ContainerCreator::sContainerSizeMax * 2 + 0x108,
+        sead::SafeString {"xlinkContainer"}, ContainerCreator::sContainerSizeMax, 4, heap, true);
+    mAssetExecutorHeap = sead::UnitHeap::create(
+        max_num_event_pool * sizeof(AssetExecutorELink) + 0x108,
+        sead::SafeString {"xlinkAssetExecutor"}, sizeof(AssetExecutorELink), 4, heap, true);
+
+    mEventCallback = nullptr;
+
+    heap->getFreeSize();
+    if (primary_heap != nullptr)
+        primary_heap->getFreeSize();
 }
 
 void SystemELink::allocHandle(sead::Heap* heap)

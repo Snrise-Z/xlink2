@@ -41,8 +41,6 @@ public:
 
     bool activateImpl_() override;
 
-    void setInnerParam_();
-
     void setMtx_(const sead::Matrix34f&, const sead::Vector3f&);
     void setPos_(const sead::Vector3f&, const sead::Vector3f&);
 
@@ -60,8 +58,6 @@ public:
 
     void dumpDebugPrint() override;
 
-    f32 setInnerParamBit_(ELinkAssetParamId, ELinkEventParam);
-
     bool isAssetValid() const override;
 
     void requestReEmit(bool) override;
@@ -78,15 +74,11 @@ public:
     HandleELink& getHandle() { return mHandle; }
 
 private:
-    sead::BitFlag8 mBitFlag;        // 0x50
-    s32 mClipState {};              // 0x54
-    bool mEmitted {};               // 0x58
-    HandleELink mHandle {};         // 0x60
-    sead::Color4f mColor;           // 0x70
-    sead::BitFlag16 mPositionFlag;  // 0x80
-    sead::BitFlag16 mRotationFlag;  // 0x82
-    sead::Vector3f mPosition;       // 0x84
-    sead::Vector3f mRotation;       // 0x90
+    sead::BitFlag8 mBitFlag;  // 0x50
+    s32 mClipState {};        // 0x54
+    bool mEmitted {};         // 0x58
+    HandleELink mHandle {};   // 0x60
+    sead::Color4f mColor;     // 0x70
 };
-static_assert(sizeof(AssetExecutorELink) == 0xa0, "'xlink2::AssetExecutorELink' size mismatch");
+static_assert(sizeof(AssetExecutorELink) == 0x80, "'xlink2::AssetExecutorELink' size mismatch");
 }  // namespace xlink2
