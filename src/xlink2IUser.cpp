@@ -53,6 +53,11 @@ char* IUser::getActionName([[maybe_unused]] s32, [[maybe_unused]] s32) const
     return nullptr;
 }
 
+sead::Matrix34f IUser::getAutoInputMtxSource() const
+{
+    return sead::Matrix34f::ident;
+}
+
 sead::Matrix34f IUser::getMtxCorrectingDrawBone() const
 {
     return sead::Matrix34f::ident;

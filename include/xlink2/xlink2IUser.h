@@ -27,7 +27,7 @@ public:
 
     virtual f32 getSortKey(const sead::Vector3f&) const = 0;
 
-    virtual sead::Matrix34f* getAutoInputMtxSource() const = 0;
+    virtual sead::Matrix34f getAutoInputMtxSource() const;
 
     bool getBoneWorldMtx(const char*, sead::Matrix34f*) const;
     virtual sead::Matrix34f getMtxCorrectingDrawBone() const;
