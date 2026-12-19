@@ -157,7 +157,7 @@ public:
     User* getUser() const { return mUser; }
     UserResource* getUserResource() const { return mUser->getUserResource(); }
 
-    sead::BitFlag8 getBitFlag() const { return mBitFlag; }
+    sead::BitFlag8& getBitFlag() { return mBitFlag; }
 
     UserInstanceParam* getParam() const { return mParams[mBitFlag & 1]; }
     UserInstanceParam* getParam(ResMode mode) const { return mParams[(s32)mode]; }
@@ -165,6 +165,8 @@ public:
     const IUser* getIUser() const { return mIUser; }
 
     const sead::OffsetList<Event>* getEventList() const { return &mEventList; }
+
+    TriggerCtrlMgr& getTriggerCtrlMgr() { return mTriggerCtrlMgr; }
 
     const BoneMtx& getRootMtx() { return mRootMtx; }
 
