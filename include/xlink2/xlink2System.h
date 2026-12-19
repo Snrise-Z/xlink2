@@ -179,6 +179,8 @@ public:
 
     bool isCallEnabled() const { return mIsCallEnabled; }
 
+    bool isShowAalInfo() const { return mShowAalInfo; }
+
     f32 getTimeScale() const { return mTimeScale; }
 
     ResourceBuffer* getResourceBuffer() { return mResourceBuffer; }

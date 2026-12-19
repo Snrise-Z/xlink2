@@ -9,6 +9,7 @@
 #include <xlink2/xlink2System.h>
 #include <xlink2/xlink2SystemSLink.h>
 #include <xlink2/xlink2UserResourceSLink.h>
+#include <xlink2/xlink2Util.h>
 
 namespace {
 // Bidirectional bubble sort with the swapped range narrowed on both ends.
@@ -372,6 +373,101 @@ void UserInstanceSLink::doEventActivatedCallback_(const Locator& locator, Event*
         event_arg.pAssetCallTable = locator.getAssetCallTable();
         event_arg.pEvent = static_cast<EventSLink*>(event);
         event_callback->eventActivated(event_arg);
+    }
+}
+
+// NON_MATCHING: codegen only. The scratch strings (asset_name, executor_asset_name) are built
+// unconditionally here, while the original skips their construction when the source string fits in
+// the buffer; the compiler also keeps the SafeString temporaries of those copies materialised (two
+// extra calls to the empty inline assureTerminationImpl_ each), which shifts the stack slots of all
+// other scratch strings. The emitted debug text and the control flow are identical.
+void UserInstanceSLink::makeDebugStringEvent(sead::BufferedSafeString* event_name,
+                                             const sead::SafeString& filter_name) const
+{
+    if (event_name == nullptr)
+        return;
+
+    if (filter_name.isEmpty())
+        event_name->appendWithFormat("-- EventSLink(%d) --\n", mEventList.size());
+    else
+        event_name->appendWithFormat("-- EventSLink(%d) (filter [%s]) --\n", mEventList.size(),
+                                     filter_name.cstr());
+
+    auto lock {sead::makeScopedLock(*SystemSLink::sLockProxy)};
+
+    for (Event& event : mEventList) {
+        if (event.getBitFlag().isOnBit(2))
+            break;
+
+        sead::FixedSafeString<128> asset_name(
+            solveOffset<char>(event.getAssetCallTable()->keyNamePos));
+        sead::FixedSafeString<256> message;
+
+        if (event.getAliveAssetExecutors().size() == 0 &&
+            event.getFadeBySystemExecutors().size() == 0) {
+            message.appendWithFormat("%d:!%s", event.getCreateId(),
+                                     solveOffset<char>(event.getAssetCallTable()->keyNamePos));
+            if (filter_name.isEmpty() || message.findIndex(filter_name) != -1)
+                event_name->appendWithFormat("%s\n", message.cstr());
+            continue;
+        }
+
+        message.appendWithFormat("%d: %s", event.getCreateId(),
+                                 solveOffset<char>(event.getAssetCallTable()->keyNamePos));
+
+        // Indent the asset lines so that they line up below the event string.
+        sead::FixedSafeString<256> indent;
+        s32 indent_length {message.calcLength()};
+        for (s32 i {0}; i < indent_length; ++i)
+            indent.appendWithFormat(" ");
+
+        for (AssetExecutor& executor : event.getAliveAssetExecutors()) {
+            if (executor.getAssetCallTable() == nullptr)
+                continue;
+
+            sead::FixedSafeString<128> executor_asset_name(
+                solveOffset<char>(executor.getAssetCallTable()->keyNamePos));
+            sead::FixedSafeString<256> executor_info;
+            executor_info.appendWithFormat(
+                "-> %s", solveOffset<char>(executor.getAssetCallTable()->keyNamePos));
+
+            auto* executor_slink {static_cast<AssetExecutorSLink*>(&executor)};
+            if (mUser->getSystem()->isShowAalInfo())
+                executor_slink->appendAalInfoStr(&executor_info);
+
+            if (filter_name.isEmpty() || message.findIndex(filter_name) != -1 ||
+                executor_info.findIndex(filter_name) != -1) {
+                if (message.isEmpty()) {
+                    event_name->appendWithFormat("%s %s\n", indent.cstr(), executor_info.cstr());
+                }
+                else {
+                    event_name->appendWithFormat("%s %s\n", message.cstr(), executor_info.cstr());
+                    message.clear();
+                }
+            }
+        }
+
+        for (AssetExecutor& executor : event.getFadeBySystemExecutors()) {
+            if (executor.getAssetCallTable() == nullptr)
+                continue;
+
+            sead::FixedSafeString<128> executor_asset_name(
+                solveOffset<char>(executor.getAssetCallTable()->keyNamePos));
+            sead::FixedSafeString<256> executor_info;
+            executor_info.appendWithFormat(
+                "-> (f)%s", solveOffset<char>(executor.getAssetCallTable()->keyNamePos));
+
+            if (filter_name.isEmpty() || message.findIndex(filter_name) != -1 ||
+                executor_info.findIndex(filter_name) != -1) {
+                if (message.isEmpty()) {
+                    event_name->appendWithFormat("%s %s\n", indent.cstr(), executor_info.cstr());
+                }
+                else {
+                    event_name->appendWithFormat("%s %s\n", message.cstr(), executor_info.cstr());
+                    message.clear();
+                }
+            }
+        }
     }
 }
 
