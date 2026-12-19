@@ -2,6 +2,7 @@
 
 #include "xlink2/xlink2ELinkAssetParamId.h"
 #include "xlink2/xlink2ELinkEventParam.h"
+#include "xlink2/xlink2PtclEmitterSetLayout.h"
 #include "xlink2/xlink2ResourceAccessorELink.h"
 #include "xlink2/xlink2SystemELink.h"
 #include "xlink2/xlink2UserInstanceELink.h"
@@ -159,4 +160,113 @@ bool AssetExecutorELink::activateImpl_()
     return true;
 }
 
+// NON_MATCHING: basic block layout and register allocation differ; the control flow and the state
+// machine are identical to the original.
+u32 AssetExecutorELink::calc()
+{
+    if (mContainerType < ContainerType_Random2 || mContainerType == ContainerType_Asset)
+        return 1;
+
+    if (mContainerType == ContainerType_Random2) {
+        f32 decrement {mpEvent->getDelayScale() *
+                       mpEvent->getUserInstance()->getUser()->getSystem()->getTimeScale()};
+        mOverwriteDelay -= decrement;
+
+        if (mOverwriteDelay <= 0.0f) {
+            if (!emitEffect_())
+                return 2;
+
+            mContainerType = ContainerType_Blend;
+        }
+    }
+
+    if (static_cast<u32>(mContainerType - ContainerType_Blend) < 2) {
+        const ResourceAccessorELink& accessor {getUserInstanceELink()->getResourceAccessor()};
+        ResourceAccessorELink::ClipType clip_type {accessor.getClipType(*mpAssetCallTable)};
+        s32 clip_state;
+
+        if (!getUserInstanceELink()->getBitFlag().isOnBit(6)) {
+            clip_state = mClipState;
+            if (clip_state == 2) {
+                if (isAssetValid()) {
+                    auto* emitter {reinterpret_cast<PtclEmitterSetLayout*>(mHandle.getResource())};
+                    emitter->mIsFollow = true;
+                    emitter->mIsCalc = true;
+                }
+
+                mClipState = 0;
+                clip_state = 0;
+            }
+            else if (clip_state == 1) {
+                if (!emitEffect_())
+                    return 2;
+
+                mClipState = 0;
+                clip_state = 0;
+            }
+        }
+        else {
+            if (clip_type == ResourceAccessorELink::ClipType::Kill) {
+                kill();
+                mContainerType = ContainerType_Asset;
+            }
+
+            clip_state = mClipState;
+            if (clip_state == 0) {
+                if (clip_type == ResourceAccessorELink::ClipType::Unknown) {
+                    if (isAssetValid()) {
+                        auto* emitter {
+                            reinterpret_cast<PtclEmitterSetLayout*>(mHandle.getResource())};
+                        emitter->mIsFollow = false;
+                        emitter->mIsCalc = false;
+                    }
+
+                    mClipState = 2;
+                    clip_state = 1;
+                }
+                else if (clip_type == ResourceAccessorELink::ClipType::NeedObserve) {
+                    kill();
+                    mContainerType = mContainerType == ContainerType_Sequence ?
+                                         ContainerType_Asset :
+                                         ContainerType_Blend;
+                    mClipState = 1;
+                    clip_state = 1;
+                }
+                else {
+                    clip_state = 0;
+                }
+            }
+        }
+
+        if ((mContainerType == ContainerType_Sequence || clip_state == 0) && !isAssetValid())
+            mContainerType = ContainerType_Asset;
+    }
+
+    updateParam_();
+
+    auto* system_callback {SystemELink::instance()->getEventCallback()};
+    UserInstanceELink* user_instance {getUserInstanceELink()};
+    if (system_callback != nullptr) {
+        IEventCallbackELink::EventArg event_arg;
+        event_arg.pAssetCallTable = mpAssetCallTable;
+        event_arg.pUserInstance = user_instance;
+        event_arg.pHandle = &mHandle;
+        event_arg.pAssetExecutor = this;
+        event_arg.pEvent = getEventELink();
+        system_callback->eventCalced(event_arg);
+    }
+
+    if (user_instance != nullptr && user_instance->getEventCallback() != nullptr) {
+        IEventCallbackELink::EventArg event_arg;
+        event_arg.pAssetCallTable = mpAssetCallTable;
+        event_arg.pUserInstance = user_instance;
+        event_arg.pHandle = &mHandle;
+        event_arg.pAssetExecutor = this;
+        event_arg.pEvent = getEventELink();
+        user_instance->getEventCallback()->eventCalced(event_arg);
+    }
+
+    mEmitted = false;
+    return mContainerType == ContainerType_Asset;
+}
 }  // namespace xlink2
