@@ -30,7 +30,7 @@ UserInstance::UserInstance(const CreateArg& create_arg, [[maybe_unused]] System*
     mEventList.initOffset(offsetof(Event, mListNode));
     if (create_arg.rootMtx.rawMtx == nullptr) {
         mRootMtx.rawMtx = &sead::Matrix34f::ident;
-        mRootMtx._0 = 0;
+        mRootMtx.isTransposed = 0;
     }
     if (create_arg.scale == nullptr)
         mScale = &sead::Vector3f::ones;
@@ -216,8 +216,8 @@ void UserInstance::setupResource(sead::Heap* heap)
 
 bool UserInstance::isSetupRomInstanceParam_() const
 {
-    if (mParams[(s32)ResMode::Rom])
-        return mParams[(s32)ResMode::Rom]->isSetupRom;
+    if (mParams[static_cast<s32>(ResMode::Rom)])
+        return mParams[static_cast<s32>(ResMode::Rom)]->isSetupRom;
     return false;
 }
 
@@ -238,10 +238,10 @@ void UserInstance::setupEditorInstanceParam()
 {
     auto* heap = mUser->getSystem()->getPrimaryHeap();
 
-    if (mParams[(s32)ResMode::Editor])
-        freeInstanceParam_(mParams[(s32)ResMode::Editor], ResMode::Editor);
+    if (mParams[static_cast<s32>(ResMode::Editor)])
+        freeInstanceParam_(mParams[static_cast<s32>(ResMode::Editor)], ResMode::Editor);
 
-    mParams[(s32)ResMode::Editor] = allocInstanceParam_(heap);
+    mParams[static_cast<s32>(ResMode::Editor)] = allocInstanceParam_(heap);
     setupInstanceParam_(ResMode::Editor, heap);
     mTriggerCtrlMgr.allocAndSetupCtrlParam(ResMode::Editor, heap);
 }
@@ -711,7 +711,7 @@ void UserInstance::setRootMtx(const sead::Matrix34f* root_mtx)
             }
         }
         mRootMtx.rawMtx = root_mtx;
-        mRootMtx._0 = 0;
+        mRootMtx.isTransposed = 0;
     }
 }
 
@@ -766,7 +766,7 @@ void UserInstance::updateSortKey()
         u32 num_bone {iuser->getNumBone()};
         if (num_bone < 1) {
             if (mRootPos == nullptr) {
-                if (mRootMtx._0 == 0) {
+                if (mRootMtx.isTransposed == 0) {
                     vector3f.x = mRootMtx.rawMtx->m[0][3];
                     vector3f.y = mRootMtx.rawMtx->m[1][3];
                     bone_world_mtx.m[0][2] = mRootMtx.rawMtx->m[2][3];

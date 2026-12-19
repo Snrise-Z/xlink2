@@ -4,6 +4,7 @@
 #include "xlink2/xlink2ActionTriggerCtrl.h"
 #include "xlink2/xlink2Event.h"
 #include "xlink2/xlink2ModelTriggerConnection.h"
+#include "xlink2/xlink2ResourceAccessor.h"
 #include "xlink2/xlink2ResourceUtil.h"
 #include "xlink2/xlink2UserResource.h"
 #include "xlink2/xlink2Util.h"

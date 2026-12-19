@@ -1,6 +1,7 @@
 #include "xlink2/xlink2SwitchContainer.h"
 #include "xlink2/xlink2Event.h"
 #include "xlink2/xlink2PropertyDefinition.h"
+#include "xlink2/xlink2ResourceAccessor.h"
 #include "xlink2/xlink2ResourceUtil.h"
 #include "xlink2/xlink2System.h"
 #include "xlink2/xlink2UserResource.h"

@@ -20,6 +20,7 @@ void EventSLink::initializeImpl_()
     mVelocity = {0, 0, 0};
     _0xd8 = nullptr;
     _0xe0 = 0;
+    mNoPosition = false;
 }
 
 bool EventSLink::getPos(sead::Vector3f* pos) const
@@ -85,7 +86,7 @@ s32 EventSLink::getSoundHandle(sead::PtrArray<aal::Handle>* handle_ptrs) const
         }
 
         if (executor.isAssetValid()) {
-            handle_ptrs->pushBack(reinterpret_cast<aal::Handle*>(executor_slink.getHandle()));
+            handle_ptrs->pushBack(executor_slink.getHandle());
             ++num_handle;
         }
     }

@@ -7,6 +7,8 @@
 #include "xlink2/xlink2Resource.h"
 #include "xlink2/xlink2System.h"
 #include "xlink2/xlink2UserInstance.h"
+#include "xlink2/xlink2UserResource.h"
+#include "xlink2/xlink2Util.h"
 
 namespace xlink2 {
 class ContainerBase;
@@ -209,6 +211,44 @@ class ResourceAccessor2 {
 public:
     ResourceAccessor2(const UserInstance*, const ResAssetCallTable&, s32, u64);
 
+    /// Finds the parameter that provides asset parameter @a asset_idx. The parameter of the
+    /// trigger overwrite parameter @a overwrite_idx takes precedence when it is set. Returns
+    /// false when neither of them sets the parameter.
+    bool getResParam_(const ResParam** param, s32 overwrite_idx, s32 asset_idx) const
+    {
+        if (mpOverwriteParam != nullptr && mpOverwriteParam->mask.isOnBit(overwrite_idx)) {
+            s32 param_position {mpOverwriteParam->mask.countRightOnBit(overwrite_idx) - 1};
+            *param = &mpOverwriteParam->params[param_position];
+            return true;
+        }
+
+        return getAssetResParam_(param, asset_idx);
+    }
+
+    /// Finds the parameter that provides asset parameter @a asset_idx, ignoring the trigger
+    /// overwrite parameter.
+    bool getAssetResParam_(const ResParam** param, s32 asset_idx) const
+    {
+        auto* mask {solveOffset<sead::BitFlag64>(mpAssetCallTable->paramStartPos)};
+        if (!mask->isOnBit(asset_idx))
+            return false;
+
+        s32 param_position {mask->countRightOnBit(asset_idx) - 1};
+        *param = &reinterpret_cast<const ResParam*>(mask + 1)[param_position];
+        return true;
+    }
+
+    s32 getResParamValueInt_(const ResParam& param) const
+    {
+        return mpUserResource->getParam()->pCommonResourceParam->directValueTable[param.getValue()];
+    }
+
+    const char* getResParamValueString_(const ResParam& param) const
+    {
+        return solveOffset<char>(mpUserResource->getParam()->pCommonResourceParam->nameTablePos +
+                                 param.getValue());
+    }
+
     ResRandomCallTable* getResRandomCallTable_(const ResParam&) const;
 
     f32 getRandomValue_(const ResRandomCallTable&) const;
@@ -219,6 +259,13 @@ public:
     f32 getCurveValue_(const ResParam&) const;
 
     f32 getValue_(const ResParam&) const;
+
+    /// Bit @a bit of the value of the parameter this accessor has been created for.
+    bool isParamValueBitOn(s32 bit) const
+    {
+        return sead::BitFlag32(static_cast<u32>(mParamValue)).isOnBit(bit);
+    }
+    bool isNeedObserve() const { return mIsNeedObserve; }
 
 private:
     const UserInstance* mpUserInstance;

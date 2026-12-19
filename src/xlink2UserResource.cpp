@@ -2,6 +2,7 @@
 
 #include "xlink2/xlink2EditorBuffer.h"
 #include "xlink2/xlink2EnumPropertyDefinition.h"
+#include "xlink2/xlink2ResourceAccessor.h"
 #include "xlink2/xlink2ResourceBuffer.h"
 #include "xlink2/xlink2ResourceParamCreator.h"
 #include "xlink2/xlink2ResourceUtil.h"

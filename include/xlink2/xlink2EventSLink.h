@@ -33,7 +33,15 @@ public:
     }
 
 private:
+    friend class AssetExecutorSLink;
+
+    /// Bits 0 to 7 mark the parameters the event overrides for all of its assets (volume,
+    /// device volume, pitch, low pass filter, angle, priority, biquad type and biquad value),
+    /// bit 8 marks that the position has been set (see setPos), bit 9 that the velocity has been
+    /// set and bit 11 that the positioned state has been set.
     alignas(4) sead::BitFlag16 mBitFlag2 {0};
+    /// Companion flags of mBitFlag2 used to track the parameter updates that still have to be
+    /// propagated to the sound sources.
     sead::BitFlag16 mBitFlag3 {0};
     f32 mVolumeScale {1.0};
     f32 mVolumeTvScale {-1.0};
@@ -46,7 +54,9 @@ private:
     sead::Vector3f mPosition {0, 0, 0};
     sead::Vector3f mVelocity {0, 0, 0};
     void* _0xd8 {};
-    u16 _0xe0 {0};
+    u8 _0xe0 {0};
+    /// Forces the sound to be non-positional (2D); honoured when bit 11 of mBitFlag2 is set.
+    bool mNoPosition {};
 };
 static_assert(sizeof(EventSLink) == 0xe8, "xlink2::EventSLink size mismatch");
 

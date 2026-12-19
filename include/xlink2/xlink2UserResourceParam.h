@@ -3,10 +3,11 @@
 #include <container/seadBuffer.h>
 
 #include "xlink2/xlink2CommonResourceParam.h"
-#include "xlink2/xlink2ResourceAccessor.h"
 #include "xlink2/xlink2UserBinParam.h"
 
 namespace xlink2 {
+class ResourceAccessor;
+
 struct CallTableParam {
     s16 assetId {-1};
     sead::BitFlag8 bitFlag;
