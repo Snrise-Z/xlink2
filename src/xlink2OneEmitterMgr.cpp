@@ -4,8 +4,8 @@
 #include <nn/vfx/EmitterSet.h>
 #include <nn/vfx/System.h>
 #include <ptcl/seadEmitterSet.h>
+#include <ptcl/seadPtclSystem.h>
 
-#include "xlink2/xlink2PtclSystemLayout.h"
 #include "xlink2/xlink2SystemELink.h"
 
 namespace xlink2 {
@@ -42,14 +42,12 @@ OneEmitterInstanceHandle OneEmitterMgr::createOneEmitterInstance(const char* nam
             return handle;
 
         auto* ptcl_system {SystemELink::instance()->getPtclSystem()};
-        auto* vfx_system {reinterpret_cast<nn::vfx::System*>(ptcl_system)};
-        s32 num_emitter_resource {
-            reinterpret_cast<PtclSystemLayout*>(ptcl_system)->mEmitterResourceCount};
+        s32 num_emitter_resource {ptcl_system->GetResourceCount()};
         u8 flag {static_cast<u8>(group == 0xff ? 0 : group)};
 
         for (s32 i {0}; i < num_emitter_resource; ++i) {
             strcpy(instance->mName, name);
-            instance->mEmitterSetId = vfx_system->SearchEmitterSetId(instance->mName, i);
+            instance->mEmitterSetId = ptcl_system->SearchEmitterSetId(instance->mName, i);
             if (instance->mEmitterSetId != -1) {
                 instance->mEmitterId = i;
                 instance->mFlag = flag;

@@ -2,12 +2,11 @@
 
 #include <cstring>
 
-#include <nn/vfx/vfx_Resource.h>
+#include <nn/vfx/Resource.h>
+#include <nn/vfx/System.h>
 #include <ptcl/seadPtclSystem.h>
 
 #include <xlink2/xlink2PtclResourceAccessorELink.h>
-#include <xlink2/xlink2PtclResourceLayout.h>
-#include <xlink2/xlink2PtclSystemLayout.h>
 #include <xlink2/xlink2SystemELink.h>
 #include <xlink2/xlink2Util.h>
 
@@ -93,19 +92,13 @@ void UserResourceELink::solveAssetParam_(UserResourceParamELink* param, const Pa
                     static_cast<u16>(emitter_set_index) |
                     (static_cast<u32>(static_cast<u16>(emitter_set_id)) << 16);
 
-                nn::vfx::Resource* resource = reinterpret_cast<PtclSystemLayout*>(ptcl_system)
-                                                  ->mEmitterResources[emitter_set_index];
+                nn::vfx::Resource* resource {ptcl_system->GetResource(emitter_set_index)};
                 // The fade check is run even when the emitter resource is missing or invalid.
-                if (resource != nullptr &&
-                    reinterpret_cast<const PtclResourceLayout*>(resource)->mIsValid) {
-                    if (resource->IsNeedFade(emitter_set_id))
-                        param->callTableParamBuffer[i].bitFlag.setBit(0);
-                }
-                else {
+                if (resource == nullptr || !resource->IsValid())
                     resource = nullptr;
-                    if (resource->IsNeedFade(emitter_set_id))
-                        param->callTableParamBuffer[i].bitFlag.setBit(0);
-                }
+
+                if (resource->IsNeedFade(emitter_set_id))
+                    param->callTableParamBuffer[i].bitFlag.setBit(0);
 
                 if (param->callTableParamBuffer[i].bitFlag.isOffBit(0)) {
                     s32 clip_type;
