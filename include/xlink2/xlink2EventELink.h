@@ -30,7 +30,7 @@ public:
         sead::Color4f color1;          // 0xc0
         u8 _0xd0[8];                   // 0xd0
         u32 _0xd8;                     // 0xd8
-        s32 forceCalc;                 // 0xdc
+        s32 forceCalc;                 // 0xdc (nn::vfx::EmitterSet::ForceCalculate, flag1 bit 21)
         bool _0xe0;                    // 0xe0
         s32 particleCount;             // 0xe4
         sead::BitFlag32 flag1;         // 0xe8
