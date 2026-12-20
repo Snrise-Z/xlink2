@@ -7,7 +7,6 @@
 #include <ptcl/seadPtclSystem.h>
 
 #include "xlink2/xlink2PtclEmitterSetLayout.h"
-#include "xlink2/xlink2PtclSystemLayout.h"
 #include "xlink2/xlink2SystemELink.h"
 
 namespace xlink2 {
@@ -23,14 +22,13 @@ void OneEmitterInstance::emitParticle(const sead::Vector3f& position,
     if (mEmitterSetId != -1 &&
         (emitter_set == nullptr || mHandleCreateId != emitter_set->mEmitterSetId)) {
         auto* ptcl_system {SystemELink::instance()->getPtclSystem()};
-        auto* layout {reinterpret_cast<PtclSystemLayout*>(ptcl_system)};
         auto* handle {reinterpret_cast<nn::vfx::Handle*>(&mHandle)};
         auto* reservation {reinterpret_cast<nn::vfx::EmitReservationInfo*>(mEmitReservationInfo)};
 
-        layout->mCriticalSection.lock();
+        ptcl_system->mCriticalSection.lock();
         ptcl_system->CreateManualEmitterSetId(handle, mEmitterSetId, mEmitterId, mFlag, 0x100, 0x40,
                                               reservation, nullptr, nullptr, -1);
-        layout->mCriticalSection.unlock();
+        ptcl_system->mCriticalSection.unlock();
     }
 
     emitter_set = reinterpret_cast<sead::ptcl::EmitterSet*>(mHandle);
