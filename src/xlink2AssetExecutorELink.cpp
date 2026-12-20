@@ -1,8 +1,9 @@
 #include "xlink2/xlink2AssetExecutorELink.h"
 
+#include <nn/vfx/EmitterSet.h>
+
 #include "xlink2/xlink2ELinkAssetParamId.h"
 #include "xlink2/xlink2ELinkEventParam.h"
-#include "xlink2/xlink2PtclEmitterSetLayout.h"
 #include "xlink2/xlink2ResourceAccessorELink.h"
 #include "xlink2/xlink2SystemELink.h"
 #include "xlink2/xlink2UserInstanceELink.h"
@@ -189,7 +190,7 @@ u32 AssetExecutorELink::calc()
             clip_state = mClipState;
             if (clip_state == 2) {
                 if (isAssetValid()) {
-                    auto* emitter {reinterpret_cast<PtclEmitterSetLayout*>(mHandle.getResource())};
+                    auto* emitter {static_cast<nn::vfx::EmitterSet*>(mHandle.getResource())};
                     emitter->mIsFollow = true;
                     emitter->mIsCalc = true;
                 }
@@ -215,8 +216,7 @@ u32 AssetExecutorELink::calc()
             if (clip_state == 0) {
                 if (clip_type == ResourceAccessorELink::ClipType::Unknown) {
                     if (isAssetValid()) {
-                        auto* emitter {
-                            reinterpret_cast<PtclEmitterSetLayout*>(mHandle.getResource())};
+                        auto* emitter {static_cast<nn::vfx::EmitterSet*>(mHandle.getResource())};
                         emitter->mIsFollow = false;
                         emitter->mIsCalc = false;
                     }

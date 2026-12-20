@@ -3,10 +3,8 @@
 #include <nn/vfx/EmitterSet.h>
 #include <nn/vfx/Handle.h>
 #include <nn/vfx/System.h>
-#include <ptcl/seadEmitterSet.h>
 #include <ptcl/seadPtclSystem.h>
 
-#include "xlink2/xlink2PtclEmitterSetLayout.h"
 #include "xlink2/xlink2SystemELink.h"
 
 namespace xlink2 {
@@ -17,10 +15,7 @@ void OneEmitterInstance::emitParticle(const sead::Vector3f& position,
                                       [[maybe_unused]] const sead::Vector4f& color,
                                       [[maybe_unused]] const sead::Vector2f& scale)
 {
-    sead::ptcl::EmitterSet* emitter_set {reinterpret_cast<sead::ptcl::EmitterSet*>(mHandle)};
-
-    if (mEmitterSetId != -1 &&
-        (emitter_set == nullptr || mHandleCreateId != emitter_set->mEmitterSetId)) {
+    if (mEmitterSetId != -1 && (mHandle == nullptr || mHandleCreateId != mHandle->mEmitterSetId)) {
         auto* ptcl_system {SystemELink::instance()->getPtclSystem()};
         auto* handle {reinterpret_cast<nn::vfx::Handle*>(&mHandle)};
         auto* reservation {reinterpret_cast<nn::vfx::EmitReservationInfo*>(mEmitReservationInfo)};
@@ -31,10 +26,8 @@ void OneEmitterInstance::emitParticle(const sead::Vector3f& position,
         ptcl_system->mCriticalSection.unlock();
     }
 
-    emitter_set = reinterpret_cast<sead::ptcl::EmitterSet*>(mHandle);
-    auto* layout {reinterpret_cast<PtclEmitterSetLayout*>(emitter_set)};
-    if (emitter_set != nullptr && mHandleCreateId == emitter_set->mEmitterSetId &&
-        emitter_set->mEmitterCount > 0 && layout->mIsActive) {
+    if (mHandle != nullptr && mHandleCreateId == mHandle->mEmitterSetId &&
+        mHandle->mEmitterCount > 0 && mHandle->mIsActive) {
         sead::Vector4f particle_position {position.x, position.y, position.z, 0.0f};
         mHandle->EmitParticle(
             reinterpret_cast<const nn::util::neon::Vector3fType&>(particle_position), nullptr);
